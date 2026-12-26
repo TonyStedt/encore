@@ -1,4 +1,4 @@
-import { Rng } from '../core/rng';
+import { Rng } from '@encore/shared/rng';
 import { Bitmap, type Point, type Sprite } from './bitmap';
 import { C } from './palette';
 import * as late from './scenery45';

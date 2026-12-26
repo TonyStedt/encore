@@ -1,6 +1,6 @@
+import type { Rng } from '@encore/shared/rng';
 import { FIREBALL, PLAYFIELD_TOP, ROCKET, SCREEN_W, UFO } from '../core/config';
 import type { Difficulty } from '../core/difficulty';
-import type { Rng } from '../core/rng';
 import { SCORES } from '../core/scores';
 import { drawSprite, type Sprite } from '../gfx/sprite';
 import { sprites } from '../gfx/sprites';

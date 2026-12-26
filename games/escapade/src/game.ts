@@ -1,7 +1,7 @@
+import type { Rng } from '@encore/shared/rng';
 import { CAR, FINISH, FORK, FPS, ROAD, SCREENS, START, UNITS_PER_M } from './core/config';
 import type { Result } from './core/highscores';
 import type { Controls } from './core/input';
-import type { Rng } from './core/rng';
 import { LOW_TIME, MAX_TIME, timeLimit, trafficLimit } from './core/rules';
 import { drivingScore, SCORES } from './core/scores';
 import type { GoalName } from './entities/endings';

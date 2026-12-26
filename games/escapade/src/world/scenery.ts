@@ -1,5 +1,5 @@
-import { FINISH, FORK, ROAD, UNITS_PER_M } from '../core/config';
-import { Rng } from '../core/rng';
+import { Rng } from '@encore/shared/rng';
+import { FINISH, FORK, ROAD, SEED, UNITS_PER_M } from '../core/config';
 import type { SceneSprite } from '../gfx/scene';
 import { SCENERY, type SceneryDef, type SceneryName } from '../gfx/scenery';
 import { forkSign } from '../gfx/signs';
@@ -36,7 +36,7 @@ export class Scenery {
   add(leg: Leg): void {
     while (this.segments.length * ROAD.segment < this.course.end) this.segments.push([]);
     // The same stage always looks the same.
-    const rng = new Rng();
+    const rng = new Rng(SEED);
     if (leg.start > 0) this.put('checkpoint', leg.start + FORK.checkpoint * UNITS_PER_M, 0);
     for (const row of leg.stage.scenery) {
       const names = typeof row.what === 'string' ? [row.what] : row.what;

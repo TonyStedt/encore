@@ -1,4 +1,6 @@
-import { FRAME_MS } from './config';
+/** Fixed simulation rate of every game, in frames per second. */
+export const FPS = 60;
+const FRAME_MS = 1000 / FPS;
 
 export interface LoopHandlers {
   /** Advance the simulation by exactly one 60 Hz frame. */

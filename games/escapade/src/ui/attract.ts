@@ -1,5 +1,5 @@
+import { Rng } from '@encore/shared/rng';
 import { SCREENS } from '../core/config';
-import { Rng } from '../core/rng';
 import { Autopilot } from '../entities/autopilot';
 import { Game } from '../game';
 import type { Framebuffer } from '../gfx/framebuffer';

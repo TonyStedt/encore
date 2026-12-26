@@ -1,6 +1,6 @@
+import type { Rng } from '@encore/shared/rng';
 import { CAR, ROAD, TRAFFIC } from '../core/config';
 import { approach } from '../core/input';
-import type { Rng } from '../core/rng';
 import type { SceneSprite } from '../gfx/scene';
 import { VEHICLES, type VehicleType, vehicleView } from '../gfx/vehicles';
 import type { RoadView } from '../road/road';

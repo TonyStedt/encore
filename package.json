@@ -4,12 +4,14 @@
   "type": "module",
   "workspaces": [
     "games/*",
+    "shared",
     "score-server"
   ],
   "scripts": {
     "dev:sortie": "npm run dev -w sortie",
     "dev:escapade": "npm run dev -w escapade",
     "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present"
   }
 }

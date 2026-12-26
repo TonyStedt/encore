@@ -1,7 +1,7 @@
-import { SCREENS } from './core/config';
+import { Rng } from '@encore/shared/rng';
+import { SCREENS, SEED } from './core/config';
 import type { HighScores, Result } from './core/highscores';
 import type { MenuControls } from './core/input';
-import { Rng } from './core/rng';
 import { type Aids, Game, type RunOptions } from './game';
 import type { Framebuffer } from './gfx/framebuffer';
 import { DemoScreen, TitleScreen } from './ui/attract';
@@ -26,7 +26,7 @@ export class Flow {
   /** Used by every run the player drives. */
   readonly aids: Aids = { freeze: false, ghost: false };
   /** Shared by all runs, so that each one gets different traffic. */
-  private readonly rng = new Rng();
+  private readonly rng = new Rng(SEED);
   private demos = 0;
   private autoGear = false;
   private initials = '';
@@ -119,7 +119,7 @@ export class Flow {
       else this.go(() => new Initials(controls, result, place, this.initials));
     } else if (screen instanceof Initials && this.result) {
       this.initials = screen.name;
-      const place = this.scores.add(screen.name, this.result, !this.tested);
+      const place = this.scores.add({ ...this.result, name: screen.name }, !this.tested);
       this.go(() => new ScoreTable(this.scores.entries, place, controls));
     } else if (screen instanceof DemoScreen) {
       this.go(() => new ScoreTable(this.scores.entries), true);

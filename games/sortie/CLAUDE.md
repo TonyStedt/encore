@@ -7,6 +7,7 @@ A faithful tribute to a classic 1981 horizontal-scrolling arcade shooter (referr
 
 - `npm run dev` starts the Vite dev server.
 - `npm run typecheck` runs `tsc` with no emit.
+- `npm test` runs the tests in `test/` (Node's own test runner).
 - `npm run build` runs typecheck plus the production build into `dist/`.
 - Deployment: every push to `main` builds all the games and publishes them to GitHub Pages
   (`../../.github/workflows/deploy.yml`). `base: './'` in `vite.config.ts` keeps asset paths relative, so
@@ -39,7 +40,7 @@ A faithful tribute to a classic 1981 horizontal-scrolling arcade shooter (referr
 
 ## Timing
 
-- Fixed **60 Hz** simulation (`src/core/loop.ts`), decoupled from rendering.
+- Fixed **60 Hz** simulation (`@encore/shared/loop`), decoupled from rendering.
 - All speeds are in **pixels per frame**, and all timers are in **frames**. Never use wall-clock
   time or `dt` in game logic.
 - Screen-space entities (player, shots, bombs) use screen pixels. Terrain is indexed by world x;
@@ -51,13 +52,14 @@ A faithful tribute to a classic 1981 horizontal-scrolling arcade shooter (referr
 
 ## Randomness
 
-- Game logic uses the seeded `Rng` (`src/core/rng.ts`), **never `Math.random`**, so runs and
+- Game logic uses the seeded `Rng` (`@encore/shared/rng`), **never `Math.random`**, so runs and
   attract-mode demos are reproducible.
 
 ## Architecture
 
 ```
-src/core/      loop, fixed timestep, input, scaling (Display), seeded RNG, config constants
+src/core/      input, scaling (Display), high-score table, config constants
+../../shared/  loop with fixed timestep, seeded RNG, score sync (shared by all games)
 src/gfx/       palette, sprite builder, sprite defs (as code), bitmap font, starfield
 src/audio/     procedural Web Audio SFX (oscillators, noise, envelopes). No samples
 src/world/     terrain, scrolling, stage progression
@@ -82,7 +84,8 @@ src/game.ts    the arcade machine: attract mode, credits, players taking turns, 
 - If `VITE_SCORES_URL` is set (for the published game, in `../../.github/workflows/deploy.yml`), the table is shared via
   the score server in `../../score-server`: a Cloudflare Worker with a D1 database, serving several games
   at `/scores/<game>`. Each game's rules (origins, table size, score limits, initials, optional details) are a row
-  in its `games` table (`games/*.sql` there). `HighScores` fetches (on page load and at game
+  in its `games` table (`games/*.sql` there). `src/core/highscores.ts` has the
+  table's size, built-in scores and format; the sync is `ScoreBoard` in `@encore/shared/scores`. It fetches (on page load and at game
   start) and sends in the background, and never blocks the game. localStorage caches the table
   and queues unsent entries, so offline play works as before. Setup is in its `README.md`.
 - Timings for every screen are in `FLOW` in `src/core/config.ts`.

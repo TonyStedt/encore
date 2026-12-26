@@ -1,9 +1,8 @@
+import { Rng } from '@encore/shared/rng';
 import type { Sounds } from './audio/audio';
-import { FLOW } from './core/config';
-import { HighScores } from './core/highscores';
+import { FLOW, SEED } from './core/config';
+import { openHighScores } from './core/highscores';
 import type { Input } from './core/input';
-import { Rng } from './core/rng';
-import { ScoreServer } from './core/scoreserver';
 import type { TestMode } from './core/testmode';
 import { drawTextAt, drawTextCentered } from './gfx/font';
 import { PAL } from './gfx/palette';
@@ -43,12 +42,12 @@ const SOUND_MESSAGE_FRAMES = 90;
  * turns, game over and high-score entry. Each turn runs in `Play`.
  */
 export class Game {
-  private readonly rng = new Rng();
+  private readonly rng = new Rng(SEED);
   private readonly starfield = new Starfield(this.rng);
   private readonly world = new World(MISSION);
   private readonly play = new Play(this.world, this.rng);
   private readonly autopilot = new Autopilot();
-  private readonly highScores = new HighScores(ScoreServer.fromEnv());
+  private readonly highScores = openHighScores();
 
   private mode: Mode = { kind: 'attract', screen: 'title', timer: FLOW.titleFrames };
   /** Players of the current (or last) game; also what the HUD shows between games. */
@@ -309,7 +308,7 @@ export class Game {
 
   private afterGameOver(): void {
     const p = this.players[this.active];
-    if (!this.test.active && this.highScores.qualifies(p.score)) {
+    if (!this.test.active && this.highScores.rank(p.score) >= 0) {
       this.mode = { kind: 'entry', entry: new InitialsEntry(this.active, p.score) };
       return;
     }
@@ -317,7 +316,7 @@ export class Game {
   }
 
   private finishEntry(entry: InitialsEntry): void {
-    this.newRank = this.highScores.insert(entry.initials, entry.score);
+    this.newRank = this.highScores.add({ initials: entry.initials, score: entry.score });
     this.nextPlayerOrEnd();
   }
 

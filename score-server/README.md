@@ -60,8 +60,8 @@ npm run game:add -- games/<game>.sql
 ```
 
 The game then uses `https://arcade-scores.<you>.workers.dev/scores/<game>`.
-SORTIE's `games/sortie/src/core/scoreserver.ts` and `games/sortie/src/core/highscores.ts` are a
-ready-made client (background sync, offline queue).
+The client is in `shared/src/scores.ts` (background sync, offline queue). See
+`games/sortie/src/core/highscores.ts` for how a game uses it.
 
 To change a game's rules, edit its file and run the same command again.
 

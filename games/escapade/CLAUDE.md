@@ -12,6 +12,7 @@ the drive, debug overlay). What is left is tuning the difficulty.
 
 - `npm run dev` starts the Vite dev server on port 5174 (so it can run next to `../sortie`).
 - `npm run typecheck` runs `tsc` with no emit.
+- `npm test` runs the tests in `test/` (Node's own test runner).
 - `npm run build` runs typecheck plus the production build into `dist/`.
 - Every push to `main` builds all the games and publishes them to GitHub Pages
   (`../../.github/workflows/deploy.yml`). The repo's Pages source must be "GitHub Actions".
@@ -30,9 +31,11 @@ the drive, debug overlay). What is left is tuning the difficulty.
 ## Tech
 
 - TypeScript (strict), HTML5 Canvas 2D, Web Audio API, Vite. **No game framework, no runtime deps.**
-- `../sortie` solves some of the same problems (fixed-step loop, integer scaling, input actions,
-  seeded RNG, synth primitives). Copy and adapt from it where that helps, but never import across
-  projects. Its screen size and art limits don't apply here.
+- `../../shared` (`@encore/shared`) has the code all games share: the fixed-step loop, the seeded RNG
+  and the score sync. A change there affects every game, so run `npm test` in the repo root.
+- `../sortie` solves some of the same problems (integer scaling, input actions, synth primitives).
+  Copy and adapt from it where that helps, but never import from another game. Its screen size and art
+  limits don't apply here.
 
 ## Screen
 
@@ -180,9 +183,9 @@ the drive, debug overlay). What is left is tuning the difficulty.
   game), the table is shared through a Cloudflare Worker with a D1 database. The server serves several
   games and lives in `../../score-server`; ESCAPADE's rules are in `games/escapade.sql` there. If the
   initials' letters, the table size or the score step change, change them there too.
-- `HighScores` never makes the game wait. It fetches the table at page load, before each demo and at the
+- `ScoreBoard` (`@encore/shared/scores`) never makes the game wait. It fetches the table at page load, before each demo and at the
   end of a run, and queues runs in localStorage (`escapade.scores.unsent`) until the server has them.
-  `ScoreServer` (`src/core/scoreserver.ts`) packs route, stage, goal and time into one text field.
+  `toRow` in `src/core/highscores.ts` packs route, stage, goal and time into one text field.
 - Test runs (`Run.test`) are never sent: those started with `?stage=`, `?goal=` or the debug keys, and any
   run where F2 or F3 was on, even for a moment. They show TEST under the score.
 - Times for all screens are in `SCREENS` in `src/core/config.ts`.

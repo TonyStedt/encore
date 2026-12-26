@@ -1,5 +1,5 @@
-import { ROAD, SCREEN_W } from '../core/config';
-import { Rng } from '../core/rng';
+import { Rng } from '@encore/shared/rng';
+import { ROAD, SCREEN_W, SEED } from '../core/config';
 import { Bitmap, type Sprite } from './bitmap';
 import type { Framebuffer } from './framebuffer';
 import { C } from './palette';
@@ -51,7 +51,7 @@ export function drawSky(fb: Framebuffer, horizon: number, heading: number, layer
 /** Flat-bottomed cumulus clouds, scattered with a fixed seed. */
 function paintClouds(): Sprite {
   const b = new Bitmap(PANORAMA, CLOUD_H);
-  const rng = new Rng();
+  const rng = new Rng(SEED);
   for (let x = 30; x < PANORAMA - 80; x += rng.range(70, 130)) {
     const width = rng.range(24, 64);
     const floor = rng.range(16, CLOUD_H - 2);

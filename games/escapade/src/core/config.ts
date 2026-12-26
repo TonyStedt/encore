@@ -1,11 +1,16 @@
+import { FPS } from '@encore/shared/loop';
+
 /** Logical screen, in pixels. Landscape, as on the original hardware. */
 export const SCREEN_W = 320;
 export const SCREEN_H = 224;
 /** Text cell size. The screen is a 40x28 grid of tiles. */
 export const TILE = 8;
 
-export const FPS = 60;
-export const FRAME_MS = 1000 / FPS;
+/** Fixed simulation rate. */
+export { FPS };
+
+/** Seed of the game's random numbers, where nothing else is given. The scenery depends on it. */
+export const SEED = 0x5eed1986;
 
 /** Road units per metre. Stage data is written in metres. */
 export const UNITS_PER_M = 30;

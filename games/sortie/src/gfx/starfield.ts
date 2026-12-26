@@ -1,5 +1,5 @@
+import type { Rng } from '@encore/shared/rng';
 import { PLAYFIELD_BOTTOM, PLAYFIELD_TOP, SCREEN_W } from '../core/config';
-import type { Rng } from '../core/rng';
 import { STAR_COLORS } from './palette';
 
 /** Tuning for the background starfield. */

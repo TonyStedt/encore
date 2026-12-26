@@ -1,8 +1,8 @@
+import type { Rng } from '@encore/shared/rng';
 import type { Sounds } from './audio/audio';
 import { BOMB, FPS, FUEL, LASER, PLAYER, PLAYFIELD_BOTTOM, SCREEN_W, WORLD } from './core/config';
 import type { Controls } from './core/controls';
 import { difficultyFor } from './core/difficulty';
-import type { Rng } from './core/rng';
 import { EXTRA_LIFE_AT, SCORES } from './core/scores';
 import type { TestMode } from './core/testmode';
 import { SHIP_BOMB_BAY, SHIP_NOSE, sprites } from './gfx/sprites';

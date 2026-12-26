@@ -1,11 +1,12 @@
 /**
  * Seeded PRNG (mulberry32). Game logic must use this, never Math.random, so
- * runs (and attract-mode demos) are reproducible.
+ * runs (and attract-mode demos) are reproducible. The seed has no default: each
+ * game has its own, and its demos and scenery depend on it.
  */
 export class Rng {
   private state: number;
 
-  constructor(seed = 0x5eed1981) {
+  constructor(seed: number) {
     this.state = seed >>> 0;
   }
 

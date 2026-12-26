@@ -1,3 +1,5 @@
+import { FPS } from '@encore/shared/loop';
+
 /**
  * Hardware-level constants.
  *
@@ -11,8 +13,10 @@ export const SCREEN_H = 256;
 export const TILE = 8;
 
 /** Fixed simulation rate. All speeds in the game are pixels per frame. */
-export const FPS = 60;
-export const FRAME_MS = 1000 / FPS;
+export { FPS };
+
+/** Seed of the game's random numbers. */
+export const SEED = 0x5eed1981;
 
 /** Screen regions (in pixels). The HUD owns the top 4 and bottom 2 tile rows. */
 export const PLAYFIELD_TOP = 4 * TILE; // 32

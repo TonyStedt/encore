@@ -29,7 +29,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run typecheck -w arcade-scores
+      - run: npm run typecheck
+      - run: npm test
       # VITE_SCORES_URL is the shared high-score table (score-server/). Without it, scores stay in each browser.
       - run: npm run build -w sortie
         env:

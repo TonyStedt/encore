@@ -1,6 +1,6 @@
+import { startLoop } from '@encore/shared/loop';
 import { AudioEngine } from './audio/audio';
 import { Input } from './core/input';
-import { startLoop } from './core/loop';
 import { Display } from './core/scaling';
 import { readTestMode } from './core/testmode';
 import { Game } from './game';
