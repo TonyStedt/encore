@@ -1,4 +1,4 @@
-# Arcade
+# Encore
 
 Browser tributes to 1980s arcade games, written in TypeScript with no game framework. All art, music
 and sound are original and made in code.

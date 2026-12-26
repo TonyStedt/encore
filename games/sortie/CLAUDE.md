@@ -10,7 +10,7 @@ A faithful tribute to a classic 1981 horizontal-scrolling arcade shooter (referr
 - `npm run build` runs typecheck plus the production build into `dist/`.
 - Deployment: every push to `main` builds all the games and publishes them to GitHub Pages
   (`../../.github/workflows/deploy.yml`). `base: './'` in `vite.config.ts` keeps asset paths relative, so
-  the build works under `/arcade/sortie/`, and also as a zip upload.
+  the build works under `/encore/sortie/`, and also as a zip upload.
 
 ## Legal / originality (non-negotiable)
 

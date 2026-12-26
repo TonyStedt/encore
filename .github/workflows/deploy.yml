@@ -1,5 +1,5 @@
 # Builds every game and publishes them together to GitHub Pages on every push to main,
-# each in its own folder: /arcade/sortie/, /arcade/escapade/.
+# each in its own folder: /encore/sortie/, /encore/escapade/.
 # One-time setup: repo Settings -> Pages -> Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 
