@@ -6,7 +6,7 @@ const TIMEOUT_MS = 8000;
 
 /**
  * Client for the shared high-score table: a Cloudflare Worker with a D1 database
- * that serves several games (its code is in ../sortie/worker).
+ * that serves several games (its code is in score-server/).
  */
 export class ScoreServer {
   constructor(private readonly url: string) {}

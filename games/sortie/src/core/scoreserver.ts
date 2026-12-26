@@ -4,7 +4,7 @@ import { parseEntries, type ScoreEntry } from './highscores';
 const TIMEOUT_MS = 8000;
 
 /**
- * Client for the shared high-score table: the score server in worker/
+ * Client for the shared high-score table: the score server in score-server/
  * (a Cloudflare Worker with a D1 database). Only built when VITE_SCORES_URL is set.
  */
 export class ScoreServer {

@@ -1,0 +1,15 @@
+{
+  "name": "arcade",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "games/*",
+    "score-server"
+  ],
+  "scripts": {
+    "dev:sortie": "npm run dev -w sortie",
+    "dev:escapade": "npm run dev -w escapade",
+    "typecheck": "npm run typecheck --workspaces",
+    "build": "npm run build --workspaces --if-present"
+  }
+}

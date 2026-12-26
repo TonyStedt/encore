@@ -1,4 +1,4 @@
-# Arcade score server, shared by several games. Setup steps are in worker/README.md.
+# Arcade score server, shared by several games. Setup steps are in README.md.
 name = "arcade-scores"
 main = "src/index.ts"
 compatibility_date = "2026-09-01"

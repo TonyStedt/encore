@@ -1,4 +1,5 @@
-# Builds the game and publishes it to GitHub Pages on every push to main.
+# Builds every game and publishes them together to GitHub Pages on every push to main,
+# each in its own folder: /arcade/sortie/, /arcade/escapade/.
 # One-time setup: repo Settings -> Pages -> Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 
@@ -28,14 +29,23 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npm run typecheck -w arcade-scores
+      # VITE_SCORES_URL is the shared high-score table (score-server/). Without it, scores stay in each browser.
+      - run: npm run build -w sortie
         env:
-          # Shared high scores (server: worker/ in the sortie repo). Without it, scores stay in each browser.
+          VITE_SCORES_URL: https://arcade-scores.tonystedt.workers.dev/scores/sortie
+      - run: npm run build -w escapade
+        env:
           VITE_SCORES_URL: https://arcade-scores.tonystedt.workers.dev/scores/escapade
+      - name: Put the games in one site
+        run: |
+          mkdir site
+          cp -r games/sortie/dist site/sortie
+          cp -r games/escapade/dist site/escapade
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: build

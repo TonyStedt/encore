@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sortie",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:sortie"],
+      "port": 5173
+    },
+    {
+      "name": "escapade",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:escapade"],
+      "port": 5174
+    }
+  ]
+}

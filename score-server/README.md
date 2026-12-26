@@ -17,7 +17,7 @@ carry a `"details"` string both ways. Without the rule there are none.
 Without it (no `VITE_SCORES_URL`), SORTIE keeps high scores in each player's
 browser.
 
-All commands below run from this folder after `npm install`.
+All commands below run from this folder, after `npm install` in the repo root.
 
 ## One-time setup
 
@@ -46,9 +46,9 @@ All commands below run from this folder after `npm install`.
 
    This prints the Worker's URL, e.g. `https://arcade-scores.<you>.workers.dev`.
    SORTIE's endpoint is that URL plus `/scores/sortie`.
-5. In the GitHub repo, go to Settings → Secrets and variables → Actions →
-   Variables, and add `SCORES_URL` set to that endpoint. The next push to
-   `main` builds the game with it.
+5. Set `VITE_SCORES_URL` to that endpoint in SORTIE's build step in
+   `.github/workflows/deploy.yml`. The next push to `main` builds the game
+   with it.
 
 ## Adding another game
 
@@ -60,12 +60,10 @@ npm run game:add -- games/<game>.sql
 ```
 
 The game then uses `https://arcade-scores.<you>.workers.dev/scores/<game>`.
-SORTIE's `src/core/scoreserver.ts` and `src/core/highscores.ts` are a
+SORTIE's `games/sortie/src/core/scoreserver.ts` and `games/sortie/src/core/highscores.ts` are a
 ready-made client (background sync, offline queue).
 
 To change a game's rules, edit its file and run the same command again.
-
-`games/escapade.sql` is ESCAPADE, which lives in its own repo.
 
 ## Local development
 
@@ -78,8 +76,8 @@ npm run dev
 ```
 
 The Worker runs at `http://localhost:8787`. To point the game at it, put
-`VITE_SCORES_URL=http://localhost:8787/scores/sortie` in the repo root's
-`.env.local`, then run `npm run dev` there.
+`VITE_SCORES_URL=http://localhost:8787/scores/sortie` in
+`games/sortie/.env.local`, then run `npm run dev` there.
 
 ## Looking after the tables
 
