@@ -5,7 +5,11 @@ import { drawSprite } from '../gfx/sprite.ts';
 import { sprites } from '../gfx/sprites.ts';
 
 export interface HudState {
-  score: number;
+  /** One or two players' scores. */
+  scores: readonly number[];
+  /** Whose label blinks, if any. */
+  active: number | null;
+  frame: number;
   highScore: number;
   /** Craft left, not counting the one in play. */
   reserve: number;
@@ -15,9 +19,13 @@ export interface HudState {
 const MOST_ICONS = 10;
 
 export function drawHud(ctx: CanvasRenderingContext2D, s: HudState): void {
-  drawTextAt(ctx, '1UP', 3, 0, PAL.red);
+  s.scores.forEach((score, i) => {
+    // The players' scores end below the last letter of 1UP and 2UP, one tile further out.
+    const column = i === 0 ? 3 : 22;
+    if (i !== s.active || s.frame % 32 < 20) drawTextAt(ctx, `${i + 1}UP`, column, 0, PAL.red);
+    drawTextRight(ctx, formatScore(score), (column + 4) * TILE, TILE, PAL.white);
+  });
   drawTextAt(ctx, 'HIGH SCORE', 9, 0, PAL.red);
-  drawTextRight(ctx, formatScore(s.score), 7 * TILE, TILE, PAL.white);
   drawTextRight(ctx, formatScore(s.highScore), 17 * TILE, TILE, PAL.white);
 
   const { reserve } = sprites;

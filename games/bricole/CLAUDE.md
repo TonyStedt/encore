@@ -4,8 +4,8 @@ A faithful tribute to a classic 1986 ball-and-brick arcade game (referred to bel
 original"). The full spec is in [SPEC.md](SPEC.md); read it before any phase of work. This file
 summarizes the conventions that apply to every change.
 
-**Status:** Phase 7 of 10 done: the whole game can be played, from round 1 to the boss and the ending,
-with sound. No attract mode, second player, continue or saved high scores yet.
+**Status:** Phase 8 of 10 done: the whole game, with sound, title, story, demo, two players, continue
+and high scores. The debug overlay (9) and publishing (10) are left.
 
 ## Commands
 
@@ -61,6 +61,28 @@ with sound. No attract mode, second player, continue or saved high scores yet.
   to pause · M for sound on/off · + and - for mouse sensitivity (saved as `bricole.sensitivity`). Gamepad: stick or D-pad,
   A to fire, Start to pause.
 
+- Around the game: Enter, 1, click or Space for one player · 2 for two · 5 or C for a coin (when free
+  play is off). Gamepad: Start or A, Y for two players, Back for a coin.
+
+## Game flow
+
+- `Flow` (`src/flow.ts`) is the arcade machine: a `mode`, one or two players with a `Play` each, and what
+  comes next. It draws nothing and is tested in `test/flow.test.ts`. `Game` (`src/game.ts`) adds pausing,
+  notices and the drawing. The screens are in `src/ui/screens.ts` and `src/ui/story.ts`.
+- While nobody plays: title, story, demo, high scores. A game: story, turns, GAME OVER, initials if the
+  score makes the table, the countdown, then the high scores.
+- Two players change after each lost craft. A player's `Play` is made when their turn begins, so that its
+  tune plays then. Continuing also passes the turn.
+- A continue starts the same round over with new craft and no score. There is none in round 33.
+- The demos are in `DEMOS`: a round and a seed each, played by `src/ui/autopilot.ts`. A test checks that no
+  ball is lost. After changing rounds, handling or capsules, pick new seeds if it fails.
+- Times are in `FLOW`, and `FLOW.freePlay` turns coins on. The pages of the story and the ending are in
+  `src/ui/pages.ts`, at most 28 characters per line.
+- `src/core/highscores.ts` has the table: 10 entries in localStorage under `bricole.scores`, with the round
+  as text ('1' to '33', or 'ALL'). With `VITE_SCORES_URL` set it is shared, and the round goes in the
+  server's `details`. The server's rules for this game come in phase 10.
+- Games where a debug key was used (`Flow.test`) are never sent to the server.
+
 ## Ball
 
 - `Ball` (`src/entities/ball.ts`), tuned in `BALL`. It moves in steps of at most 1 px and tests each
@@ -80,7 +102,7 @@ with sound. No attract mode, second player, continue or saved high scores yet.
 - `Bricks` (`src/world/bricks.ts`) holds the grid and refuses bad layouts. `strike()` hits whatever a
   square would overlap, and `onHit` tells `Play` about each hit.
 - `Play` (`src/play.ts`) is one game: rounds, lives and score, in the phases `intro`, `playing`,
-  `wreck`, `leaving`, `cleared`, `crumble`, `won` and `over`. It knows nothing about drawing.
+  `wreck`, `leaving`, `cleared`, `crumble`, `won` and `over`. It knows nothing about drawing or other players.
 - All score values are in `src/core/scores.ts`, with the extra craft thresholds.
 
 ## Capsules
@@ -90,7 +112,7 @@ with sound. No attract mode, second player, continue or saved high scores yet.
   E, guns for L. It shoots once `armed`. `craftSprite()` has a picture for every step.
 - S, D and B end the power too, and let go of a caught ball. P changes nothing else.
 - The exit stays open until the round ends or the craft is lost.
-- Only `Play` uses random numbers. `Game` gives it a seed from the clock; tests give a fixed one.
+- Only `Play` uses random numbers. `Flow` gives it a seed from the clock; tests give a fixed one.
 
 ## Enemies
 
@@ -109,7 +131,7 @@ with sound. No attract mode, second player, continue or saved high scores yet.
   relief carved and lit in `src/gfx/mask.ts` when the game starts.
 - Tuned with a simulated player who dodges and aims a little: it won about 4 fights in 10 per craft.
 - The ending (`src/ui/ending.ts`) is a function of the frame number, with no state. `src/ui/typed.ts`
-  types out its pages; the story in phase 8 can use it too.
+  types out its pages, and those of the story, which works the same way.
 - The tests don't load the pictures. After changing anything in `src/gfx/`, open the game.
 
 ## Audio
@@ -120,7 +142,7 @@ with sound. No attract mode, second player, continue or saved high scores yet.
 - The craft, coloured bricks and metal have one tone each, from one chord. Walls are silent. There is no
   music during play.
 - The tunes for `start`, `round` and `bossRound` have to end within `INTRO`. A test checks it.
-- `initials` is for the high score entry in phase 8, and nothing plays it yet.
+- `initials` plays while a high score is entered. The attract screens are silent, the demo included.
 - Sound starts at the first key press or click, as browsers require. Pausing holds it. M turns it off
   (saved as `bricole.muted`).
 - To check levels, render onto an `OfflineAudioContext`: many sounds at once must stay below 1.

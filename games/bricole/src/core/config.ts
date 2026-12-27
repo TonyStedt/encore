@@ -138,3 +138,26 @@ export const MOUSE = { scale: 0.4, min: 20, max: 300, step: 10, standard: 100 } 
 export const SHADOW = 4;
 /** How long a message such as the mouse sensitivity stays up. */
 export const NOTICE_FRAMES = 90;
+
+/** The screens around the game, in frames. */
+export const FLOW = {
+  /** Set to false to ask for coins (5 or C): one per player, and one to continue. */
+  freePlay: true,
+  title: 600,
+  /** At most. It also ends when the ball is lost. */
+  demo: 1800,
+  scores: 540,
+  over: 210,
+  /** Ten seconds. */
+  continue: 600,
+  /** How long THE END stays. */
+  theEnd: 1200,
+  /** A press this soon after something ended was meant for the game. */
+  guard: 60,
+} as const;
+
+/** Games for the demo, one after another. Picked because capsules come early and no ball is lost. */
+export const DEMOS = [{ round: 1, seed: 18 }, { round: 6, seed: 18 }, { round: 13, seed: 6 }, { round: 16, seed: 18 }] as const;
+
+/** Entering initials: a row of 26 letters as wide as the field. Times in frames. */
+export const ENTRY = { x: 8, letterW: 8, frames: 2400, guard: 30, repeatAfter: 18, repeatEvery: 5 } as const;

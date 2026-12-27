@@ -1,9 +1,9 @@
 import { KEYS, MOUSE, PAD } from './config.ts';
 
-export type Action = 'fire' | 'pause' | 'mute';
+export type Action = 'fire' | 'pause' | 'mute' | 'start' | 'start2' | 'coin';
 type Key = Action | 'left' | 'right' | 'slow';
 
-/** What the game reads each frame. The attract mode's autopilot will implement this too. */
+/** What the game reads each frame. The demo's autopilot implements this too. */
 export interface Controls {
   /** Sideways movement this frame, in px. */
   readonly move: number;
@@ -11,6 +11,14 @@ export interface Controls {
   readonly aim: number | null;
   /** Went from released to held this frame. */
   pressed(action: Action): boolean;
+}
+
+/** The same, with what the screens around the game need. */
+export interface MenuControls extends Controls {
+  /** -1 or 1 while a direction key is held, else 0. */
+  readonly held: number;
+  /** The mouse was released since the last frame, by Esc or by leaving the window. */
+  readonly released: boolean;
 }
 
 /** Keyboard bindings, by KeyboardEvent.code. */
@@ -24,11 +32,24 @@ const KEYMAP: Record<string, Key> = {
   Space: 'fire',
   KeyP: 'pause',
   KeyM: 'mute',
+  Enter: 'start',
+  NumpadEnter: 'start',
+  Digit1: 'start',
+  Digit2: 'start2',
+  Digit5: 'coin',
+  KeyC: 'coin',
   Escape: 'pause',
 };
 
 /** Standard-mapping gamepad buttons. */
-const PAD_BUTTONS: Partial<Record<number, Key>> = { 0: 'fire', 8: 'pause', 9: 'pause', 14: 'left', 15: 'right' };
+const PAD_BUTTONS: Partial<Record<number, readonly Key[]>> = {
+  0: ['fire'],
+  3: ['start2'],
+  8: ['coin'],
+  9: ['start', 'pause'],
+  14: ['left'],
+  15: ['right'],
+};
 
 const SENSITIVITY_KEY = 'bricole.sensitivity';
 /** Esc releases the mouse, and some browsers also report the key. Within this time it is the same press. */
@@ -40,10 +61,10 @@ const ESC_ECHO_MS = 300;
  * A click fires and captures the mouse (pointer lock), after which it works like the original's
  * knob. Until then, or if the browser refuses, the craft goes to where the cursor is.
  */
-export class Input implements Controls {
+export class Input implements MenuControls {
   move = 0;
   aim: number | null = null;
-  /** The mouse was released since the last poll, by Esc or by leaving the window. */
+  held = 0;
   released = false;
   /** Percent. */
   sensitivity = readSensitivity();
@@ -54,7 +75,6 @@ export class Input implements Controls {
   private current = new Set<Key>();
   private previous = new Set<Key>();
   private heldFrames = 0;
-  private direction = 0;
 
   private mouseMove = 0;
   private mouseAim: number | null = null;
@@ -76,8 +96,8 @@ export class Input implements Controls {
     this.current = next;
 
     const direction = (next.has('right') ? 1 : 0) - (next.has('left') ? 1 : 0);
-    this.heldFrames = direction !== 0 && direction === this.direction ? this.heldFrames + 1 : 0;
-    this.direction = direction;
+    this.heldFrames = direction !== 0 && direction === this.held ? this.heldFrames + 1 : 0;
+    this.held = direction;
 
     this.move = this.mouseMove + direction * keySpeed(this.heldFrames, next.has('slow')) + stick * PAD.max;
     this.aim = this.mouseAim;
@@ -89,6 +109,11 @@ export class Input implements Controls {
 
   pressed(action: Action): boolean {
     return this.current.has(action) && !this.previous.has(action);
+  }
+
+  /** Give the cursor back when the game is over. */
+  freeMouse(): void {
+    if (this.locked) document.exitPointerLock();
   }
 
   private listenToKeys(): void {
@@ -157,8 +182,7 @@ function readPad(into: Set<Key>): number {
   for (const pad of navigator.getGamepads?.() ?? []) {
     if (!pad) continue;
     pad.buttons.forEach((button, i) => {
-      const key = PAD_BUTTONS[i];
-      if (key && button.pressed) into.add(key);
+      if (button.pressed) for (const key of PAD_BUTTONS[i] ?? []) into.add(key);
     });
     const x = pad.axes[0] ?? 0;
     // Starts from zero at the edge of the dead zone, so small movements are possible.

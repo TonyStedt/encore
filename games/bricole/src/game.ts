@@ -1,7 +1,9 @@
 import type { Sounds } from './audio/audio.ts';
-import { BOSS, CAPSULE, ENEMY, INTRO, NOTICE_FRAMES, SCREEN_W } from './core/config.ts';
+import { BOSS, CAPSULE, ENEMY, FLOW, INTRO, NOTICE_FRAMES, SCREEN_W } from './core/config.ts';
+import type { HighScores } from './core/highscores.ts';
 import type { Input } from './core/input.ts';
 import { Capsule, type CapsuleKind } from './entities/capsules.ts';
+import { Flow, scoreOf } from './flow.ts';
 import { BACKGROUNDS } from './gfx/background.ts';
 import { drawBricks, drawBrickShadows } from './gfx/bricks.ts';
 import { capsuleSprite } from './gfx/capsules.ts';
@@ -14,44 +16,47 @@ import { drawCrumbling, drawMask, maskSprite, shotSprite } from './gfx/mask.ts';
 import { drawPuff } from './gfx/puff.ts';
 import { enemySprite } from './gfx/solids.ts';
 import { drawWreck } from './gfx/wreck.ts';
-import { Play } from './play.ts';
-import { BOSS_ROUND } from './world/rounds/index.ts';
-import { drawEnding, ENDING_FRAMES } from './ui/ending.ts';
+import type { Play } from './play.ts';
+import { drawEnding } from './ui/ending.ts';
 import { drawHud } from './ui/hud.ts';
+import { drawEntry, drawHighScores, drawTitle, startHint } from './ui/screens.ts';
+import { drawStory } from './ui/story.ts';
 
 /** Messages, in tile rows: below the lowest bricks, above the craft. */
 const LINE_1 = 22;
 const LINE_2 = 24;
+const NOTICE_ROW = 26;
 
-/** A press meant for the fight can't skip the ending in its first frames. */
-const ENDING_GUARD = 60;
-
-/** The machine around the playfield: pausing, messages and drawing. */
+/** What the player sees and hears: pausing, notices and drawing. `Flow` decides what happens. */
 export class Game {
-  play: Play;
+  readonly flow: Flow;
   paused = false;
 
   private readonly input: Input;
   private readonly field = new Field();
   /** Dev builds: how many backgrounds ahead of the round's own. */
   private backgroundOffset = 0;
-  /** Best score since the page was opened. */
-  private highScore = 0;
   private frame = 0;
   private sensitivity: number;
   private notice = '';
   private noticeFrames = 0;
   private readonly sounds: Sounds;
 
-  constructor(input: Input, sounds: Sounds) {
+  constructor(input: Input, sounds: Sounds, highScores: HighScores) {
     this.input = input;
     this.sounds = sounds;
-    this.play = this.newPlay();
+    // The clock picks which capsules will come. Everything after that is reproducible.
+    this.flow = new Flow(sounds, highScores, () => Date.now());
     this.sensitivity = input.sensitivity;
   }
 
+  /** The cursor is needed when the craft isn't there to follow the mouse. */
+  get showsCursor(): boolean {
+    return this.paused || this.flow.attract;
+  }
+
   update(): void {
-    const { input } = this;
+    const { input, flow } = this;
     input.poll();
     this.frame++;
     if (this.noticeFrames > 0) this.noticeFrames--;
@@ -63,31 +68,16 @@ export class Game {
 
     if (this.paused) {
       // The press that resumes the game does nothing else.
-      if (input.pressed('pause') || input.pressed('fire')) this.setPaused(false);
+      if (input.pressed('pause') || input.pressed('fire') || input.pressed('start')) this.setPaused(false);
       return;
     }
-    if (input.pressed('pause') || input.released) {
+    if (flow.mode === 'play' && (input.pressed('pause') || input.released)) {
       this.setPaused(true);
       return;
     }
-    if (this.play.phase === 'over') {
-      if (input.pressed('fire')) this.play = this.newPlay();
-      return;
-    }
-    if (this.play.phase === 'won' && input.pressed('fire') && this.play.phaseFrames > ENDING_GUARD) {
-      // The first press skips to the end, the next one starts a new game.
-      if (this.play.phaseFrames < ENDING_FRAMES) this.play.phaseFrames = ENDING_FRAMES;
-      else this.play = this.newPlay();
-      if (this.play.phase === 'won') this.sounds.stopTune();
-      return;
-    }
-    this.play.update(input);
-    this.highScore = Math.max(this.highScore, this.play.score);
-  }
-
-  /** The clock picks which capsules will come. Everything after that is reproducible. */
-  private newPlay(): Play {
-    return new Play(Date.now(), (name) => this.sounds.play(name));
+    const wasAttract = flow.attract;
+    flow.update(input);
+    if (flow.attract && !wasAttract) input.freeMouse();
   }
 
   private setPaused(paused: boolean): void {
@@ -101,12 +91,31 @@ export class Game {
   }
 
   render(ctx: CanvasRenderingContext2D): void {
-    const { play } = this;
-    if (play.phase === 'won') {
-      drawEnding(ctx, play.phaseFrames);
-      this.drawMessages(ctx);
-      return;
+    const { flow } = this;
+    const { mode, frames, play } = flow;
+    if (play?.phase === 'won') drawEnding(ctx, play.phaseFrames);
+    else if (play) this.drawPlay(ctx, play);
+    else if (mode === 'title') drawTitle(ctx, frames, flow.credits);
+    else if (mode === 'scores') drawHighScores(ctx, flow.highScores.entries, frames, flow.newRank);
+    else if (mode === 'entry') {
+      const score = scoreOf(flow.players[flow.active]);
+      drawEntry(ctx, flow.entry, flow.players.length > 1 ? flow.active : null, score, flow.highScores.rank(score));
+    } else drawStory(ctx, frames);
+
+    const telling = play?.phase === 'won' || mode === 'story' || mode === 'intro';
+    if (!telling) {
+      drawHud(ctx, {
+        scores: flow.players.map(scoreOf),
+        active: mode === 'play' && flow.players.length > 1 ? flow.active : null,
+        frame: this.frame,
+        highScore: flow.highScore,
+        reserve: play?.reserve ?? 0,
+      });
     }
+    this.drawMessages(ctx);
+  }
+
+  private drawPlay(ctx: CanvasRenderingContext2D, play: Play): void {
     const { craft, capsule, boss } = play;
     const bricks = play.bricks.standing;
     ctx.fillStyle = PAL.black;
@@ -146,38 +155,54 @@ export class Game {
     });
     for (const puff of play.enemies.puffs) drawPuff(ctx, puff);
     for (const [sprite, x, y] of things) drawSprite(ctx, sprite, x, y);
-    drawHud(ctx, { score: play.score, highScore: this.highScore, reserve: play.reserve });
-    this.drawMessages(ctx);
   }
 
   private drawMessages(ctx: CanvasRenderingContext2D): void {
-    const { play } = this;
+    const { flow } = this;
+    const { play, mode } = flow;
+    const blink = this.frame % 60 < 30;
+    const player = `PLAYER ${flow.active + 1}`;
+    const two = flow.players.length > 1;
     if (this.paused) {
       drawTextCentered(ctx, 'PAUSED', LINE_1, PAL.white);
       drawTextCentered(ctx, 'CLICK TO GO ON', LINE_2, PAL.yellow);
-    } else if (play.phase === 'over') {
-      drawTextCentered(ctx, 'GAME OVER', LINE_1, PAL.white);
-      drawTextCentered(ctx, 'CLICK TO PLAY AGAIN', LINE_2, PAL.yellow);
-    } else if (play.phase === 'intro') {
-      drawTextCentered(ctx, `ROUND ${play.round}`, LINE_1, PAL.white);
+    } else if (mode === 'demo') {
+      if (blink) drawTextCentered(ctx, startHint(flow.credits), LINE_1, PAL.yellow);
+    } else if (mode === 'story' || mode === 'intro') {
+      drawTextCentered(ctx, mode === 'story' ? 'CLICK TO SKIP' : startHint(flow.credits), 30, PAL.steel);
+    } else if (mode === 'over') {
+      if (two) drawTextCentered(ctx, player, LINE_1, PAL.cyan);
+      drawTextCentered(ctx, 'GAME OVER', LINE_2, PAL.white);
+    } else if (mode === 'continue') {
+      const free = FLOW.freePlay || flow.credits > 0;
+      drawTextCentered(ctx, `${two ? `${player}, ` : ''}CONTINUE? ${flow.secondsToContinue}`, LINE_1, PAL.white);
+      if (blink) drawTextCentered(ctx, free ? 'CLICK TO GO ON' : 'INSERT COIN', LINE_2, PAL.yellow);
+      drawTextCentered(ctx, 'P TO STOP', 28, PAL.grey);
+    } else if (play?.phase === 'intro') {
+      drawTextCentered(ctx, `${two ? `${player}  ` : ''}ROUND ${play.round}`, LINE_1, PAL.white);
       if (play.phaseFrames >= INTRO.round) drawTextCentered(ctx, 'READY', LINE_2, PAL.white);
-    } else if (play.phase === 'playing' && !play.launched) {
+    } else if (play?.phase === 'playing' && !play.launched) {
       drawTextCentered(ctx, 'CLICK OR SPACE', LINE_1, PAL.white);
       drawTextCentered(ctx, 'TO LAUNCH', LINE_2, PAL.white);
     }
-    if (this.noticeFrames > 0) drawTextCentered(ctx, this.notice, 26, PAL.yellow);
+    if (this.noticeFrames > 0) drawTextCentered(ctx, this.notice, NOTICE_ROW, PAL.yellow);
   }
 
   /** Dev builds: drop a capsule in the middle, in place of any that is falling. */
   dropCapsule(kind: CapsuleKind): void {
-    if (this.play.phase === 'playing' && !this.play.boss) this.play.capsule = new Capsule(kind, SCREEN_W / 2 - CAPSULE.w / 2, 140);
+    const { play, mode } = this.flow;
+    if (mode !== 'play' || play?.phase !== 'playing' || play.boss) return;
+    play.capsule = new Capsule(kind, SCREEN_W / 2 - CAPSULE.w / 2, 140);
+    this.flow.test = true;
   }
 
   /** Dev builds: go straight to the next round. From the boss, one more hit defeats it. */
   skipRound(): void {
-    const { play } = this;
+    const { play, mode } = this.flow;
+    if (mode !== 'play' || !play || play.phase === 'won') return;
+    this.flow.test = true;
     if (play.boss) play.boss.hits = BOSS.hits - 1;
-    else if (play.phase !== 'over' && play.round < BOSS_ROUND) play.startRound(play.round + 1);
+    else play.startRound(play.round + 1);
   }
 
   /** Dev builds: look at the next background. */

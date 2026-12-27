@@ -63,10 +63,10 @@ export class Play {
 
   private readonly sound: (name: SoundName) => void;
 
-  constructor(seed: number, sound: (name: SoundName) => void = () => {}) {
+  constructor(seed: number, sound: (name: SoundName) => void = () => {}, round = 1) {
     this.sound = sound;
     this.rng = new Rng(seed);
-    this.startRound(1);
+    this.startRound(round);
   }
 
   get layout(): Round {
