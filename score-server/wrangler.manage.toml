@@ -1,0 +1,21 @@
+# The management page. Only ever run on your own computer, with `npm run manage`: never deploy it.
+name = "arcade-manage"
+main = "manage/index.ts"
+compatibility_date = "2026-09-01"
+workers_dev = false
+
+[assets]
+directory = "manage/page"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "arcade-scores"
+database_id = "59bfd7b2-4683-45f6-913d-6cc57545ca33"
+migrations_dir = "migrations"
+# The real database, reached through `wrangler login`. `npm run manage:local` uses the local one.
+remote = true
+
+[[rules]]
+type = "Data"
+globs = ["**/*.png"]
+fallthrough = false

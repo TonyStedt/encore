@@ -2,7 +2,6 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "types": ["node"],
-    "allowImportingTsExtensions": true,
     // The tests run in Node, which only strips the types.
     "erasableSyntaxOnly": true
   },

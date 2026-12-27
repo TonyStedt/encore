@@ -4,16 +4,19 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "typecheck": "tsc && tsc -p test",
+    "typecheck": "tsc && tsc -p manage && tsc -p test",
     "test": "node --test \"test/*.test.ts\"",
     "deploy": "wrangler deploy",
     "db:create": "wrangler d1 create arcade-scores",
     "db:migrate": "wrangler d1 migrations apply arcade-scores --remote",
     "db:migrate:local": "wrangler d1 migrations apply arcade-scores --local",
     "game:add": "wrangler d1 execute arcade-scores --remote --file",
-    "game:add:local": "wrangler d1 execute arcade-scores --local --file"
+    "game:add:local": "wrangler d1 execute arcade-scores --local --file",
+    "manage": "wrangler dev -c wrangler.manage.toml --ip 127.0.0.1 --port 8790",
+    "manage:local": "wrangler dev -c wrangler.manage.toml --ip 127.0.0.1 --port 8790 --local"
   },
   "devDependencies": {
+    "@encore/shared": "*",
     "@types/node": "^24.0.0",
     "typescript": "^7.0.2",
     "wrangler": "^4.146.0"

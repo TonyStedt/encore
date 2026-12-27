@@ -1,0 +1,18 @@
+[
+  {
+    "id": "sortie",
+    "title": "SORTIE",
+    "line": "Shoot, bomb and refuel your way to the enemy base.",
+    "play": "https://tonystedt.github.io/encore/sortie/",
+    "colours": ["#c4281c", "#ffc928"],
+    "clip": { "across": 6, "frames": 36, "fps": 12 }
+  },
+  {
+    "id": "escapade",
+    "title": "ESCAPADE",
+    "line": "Race the clock and choose your road at every fork.",
+    "play": "https://tonystedt.github.io/encore/escapade/",
+    "colours": ["#1c55c0", "#ff8a1e"],
+    "clip": { "across": 6, "frames": 36, "fps": 12 }
+  }
+]

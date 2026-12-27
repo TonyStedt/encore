@@ -5,29 +5,44 @@ and sound are original and made in code.
 
 | Folder | What it is |
 | --- | --- |
+| [site](site) | The arcade page, where you choose a game: https://tonystedt.github.io/encore/ |
 | [games/sortie](games/sortie) | SORTIE, a horizontal-scrolling shooter |
 | [games/escapade](games/escapade) | ESCAPADE, a sprite-scaling driving game |
-| [shared](shared) | Code the games share: game loop, seeded random numbers, high-score sync |
-| [score-server](score-server) | Shared high-score tables: a Cloudflare Worker with a D1 database |
+| [shared](shared) | Code the games share: game loop, seeded random numbers, high-score sync, the list of games |
+| [score-server](score-server) | Shared high-score tables and the arcade's list of games: a Cloudflare Worker with a D1 database, and the page to manage the list |
 
 ## Development
 
-Run `npm install` once in this folder; it covers every game and the score server.
+Run `npm install` once in this folder; it covers the arcade page, every game and the score server.
 
 | Command | What it does |
 | --- | --- |
+| `npm run dev:site` | The arcade page on http://localhost:5175 |
 | `npm run dev:sortie` | SORTIE on http://localhost:5173 |
 | `npm run dev:escapade` | ESCAPADE on http://localhost:5174 |
+| `npm run manage` | The page to manage the arcade's games on http://localhost:8790. It changes the real list |
 | `npm run typecheck` | Checks the types everywhere |
-| `npm test` | Runs the tests of the shared code and the games |
-| `npm run build` | Builds each game into its own `dist/` |
+| `npm test` | Runs all the tests |
+| `npm run build` | Builds the arcade page and each game into their own `dist/` |
 
 High scores stay in your browser unless a game's `.env.local` sets `VITE_SCORES_URL` (see its
-`.env.example`).
+`.env.example`). The arcade page has `VITE_GAMES_URL` in the same way; without it, it shows the
+starter games without scores.
+
+## Adding a game
+
+1. Put the game in `games/<game>`, and add its build and copy steps to
+   `.github/workflows/deploy.yml`. Push it to `main`.
+2. Give it a high-score table, see [the score server's README](score-server/README.md#adding-another-game).
+3. Run `npm run manage`, press "+ Add a game" and use the same id as in step 2.
+
+Changing a title, text, picture, colours or the order, or taking a game off the page, only needs
+step 3. The arcade shows the change the next time it is opened.
 
 ## Deployment
 
-Every push to `main` builds the games and publishes them to GitHub Pages, each in its own folder
+Every push to `main` builds the arcade page and the games and publishes them to GitHub Pages, each
+game in its own folder
 (`.github/workflows/deploy.yml`). The repo's Pages source must be "GitHub Actions".
 
 The score server is deployed by hand, see [its README](score-server/README.md).

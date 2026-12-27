@@ -2,6 +2,18 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:site"],
+      "port": 5175
+    },
+    {
+      "name": "manage-local",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "manage:local", "-w", "score-server"],
+      "port": 8790
+    },
+    {
       "name": "sortie",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev:sortie"],

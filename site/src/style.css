@@ -1,0 +1,349 @@
+@font-face {
+  font-family: 'Encore Tile';
+  src: url(./encore-tile.ttf);
+  font-display: block;
+}
+
+:root {
+  --tile: 'Encore Tile', monospace;
+  --text: 'Jersey 10', 'Encore Tile', monospace;
+  --dark: #04040c;
+  --pale: #c4cdf4;
+  --lit: #ffdc28;
+}
+
+body {
+  margin: 0;
+  background: var(--dark);
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 4px;
+}
+
+#arcade {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 480px;
+  overflow: hidden;
+  outline: none;
+  background: var(--dark);
+  color: #fff;
+  font: 20px/20px var(--text);
+  /* Sideways swipes turn the turntable. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+#room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* The sign in the room is the visible heading. */
+h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* A real link lies over each cabinet; the room keeps it in place. */
+.game {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.game > * {
+  display: none;
+}
+
+#hint {
+  position: absolute;
+  z-index: 100;
+  left: 20px;
+  top: 20px;
+  padding: 6px 8px;
+  background: rgb(4 4 12 / 72%);
+  color: var(--pale);
+  pointer-events: none;
+}
+
+.touch {
+  display: none;
+}
+
+#controls {
+  position: absolute;
+  z-index: 100;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 44px 20px 22px;
+  text-align: center;
+  background: linear-gradient(transparent, rgb(4 4 12 / 86%) 44%);
+  pointer-events: none;
+}
+
+#line {
+  min-height: 30px;
+  font-size: 30px;
+  line-height: 30px;
+  text-wrap: balance;
+  text-shadow: 0 2px 0 var(--dark);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  pointer-events: auto;
+}
+
+#top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 300px;
+  color: var(--pale);
+}
+
+#score {
+  color: #fff;
+  font: 400 16px/20px var(--tile);
+  white-space: nowrap;
+}
+
+#score i {
+  color: var(--lit);
+  font-style: normal;
+}
+
+.button {
+  box-sizing: border-box;
+  min-width: 48px;
+  height: 48px;
+  padding: 0;
+  background: #1b2050;
+  box-shadow: inset 0 -4px 0 #0c0f2c;
+  color: #fff;
+  font: 16px var(--tile);
+}
+
+.button:hover {
+  background: #303a88;
+}
+
+.button.play {
+  padding: 0 24px;
+  background: var(--lit);
+  box-shadow: inset 0 -4px 0 #c08a10;
+  color: #08081a;
+  font-size: 24px;
+}
+
+.button.play:hover {
+  background: #fff;
+}
+
+#note {
+  position: absolute;
+  z-index: 101;
+  right: 28px;
+  top: 26px;
+  box-sizing: border-box;
+  width: 264px;
+  padding: 14px 16px;
+  background: var(--dark);
+  box-shadow: 0 -4px 0 #e83020, 0 4px 0 #e83020, -4px 0 0 #e83020, 4px 0 0 #e83020;
+  cursor: default;
+}
+
+#note[hidden] {
+  display: none;
+}
+
+#note strong {
+  display: block;
+  color: #ff7a60;
+  font-weight: 400;
+}
+
+#note button {
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 16px;
+  background: #fff;
+  color: var(--dark);
+  font: 20px var(--text);
+}
+
+/* On the way into a screen. */
+#hint,
+#controls,
+#note {
+  transition: opacity 0.25s;
+}
+
+.diving :is(#hint, #controls, #note) {
+  opacity: 0;
+}
+
+@media (max-width: 760px) {
+  #hint {
+    left: 0;
+    right: 0;
+    top: 8px;
+    background: none;
+    text-align: center;
+  }
+
+  .keys {
+    display: none;
+  }
+
+  .touch {
+    display: inline;
+  }
+
+  #controls {
+    gap: 12px;
+    padding: 36px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  #line {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 24px;
+    line-height: 24px;
+  }
+
+  .bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  #top {
+    order: -1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .button.play {
+    min-width: 180px;
+  }
+
+  #note {
+    left: 16px;
+    right: 16px;
+    top: 44px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: auto;
+    padding: 8px 8px 8px 14px;
+  }
+
+  #note strong {
+    display: none;
+  }
+
+  #note button {
+    flex: none;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hint,
+  #controls,
+  #note {
+    transition: none;
+  }
+}
+
+/* Without WebGL 2 the same links are laid out as plain cards. */
+.flat {
+  height: auto !important;
+  min-height: 100vh !important;
+  box-sizing: border-box;
+  padding: 64px 32px 200px;
+  overflow: visible !important;
+  cursor: default !important;
+}
+
+.flat #room {
+  display: none;
+}
+
+.flat h1 {
+  position: static;
+  width: auto;
+  height: auto;
+  margin-bottom: 28px;
+  clip-path: none;
+  font: 400 clamp(32px, 9vw, 48px) / 48px var(--tile);
+  text-align: center;
+}
+
+.flat #games {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+
+.flat .game {
+  position: relative;
+  box-sizing: border-box;
+  width: 264px;
+  height: auto;
+  padding: 12px;
+  background: var(--colour);
+  text-align: center;
+}
+
+.flat .game[aria-current] {
+  box-shadow: 0 0 0 4px var(--dark), 0 0 0 8px #fff;
+}
+
+.flat .game > * {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto 10px;
+  font: 24px/28px var(--tile);
+}
+
+.flat #controls {
+  position: fixed;
+}

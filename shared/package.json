@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "exports": {
+    "./listing": "./src/listing.ts",
     "./loop": "./src/loop.ts",
     "./rng": "./src/rng.ts",
     "./scores": "./src/scores.ts"
