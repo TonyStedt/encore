@@ -1,3 +1,4 @@
+import type { Sounds } from './audio/audio.ts';
 import { BOSS, CAPSULE, ENEMY, INTRO, NOTICE_FRAMES, SCREEN_W } from './core/config.ts';
 import type { Input } from './core/input.ts';
 import { Capsule, type CapsuleKind } from './entities/capsules.ts';
@@ -25,12 +26,9 @@ const LINE_2 = 24;
 /** A press meant for the fight can't skip the ending in its first frames. */
 const ENDING_GUARD = 60;
 
-/** The clock picks which capsules will come. Everything after that is reproducible. */
-const newPlay = () => new Play(Date.now());
-
 /** The machine around the playfield: pausing, messages and drawing. */
 export class Game {
-  play = newPlay();
+  play: Play;
   paused = false;
 
   private readonly input: Input;
@@ -41,10 +39,14 @@ export class Game {
   private highScore = 0;
   private frame = 0;
   private sensitivity: number;
+  private notice = '';
   private noticeFrames = 0;
+  private readonly sounds: Sounds;
 
-  constructor(input: Input) {
+  constructor(input: Input, sounds: Sounds) {
     this.input = input;
+    this.sounds = sounds;
+    this.play = this.newPlay();
     this.sensitivity = input.sensitivity;
   }
 
@@ -55,30 +57,47 @@ export class Game {
     if (this.noticeFrames > 0) this.noticeFrames--;
     if (input.sensitivity !== this.sensitivity) {
       this.sensitivity = input.sensitivity;
-      this.noticeFrames = NOTICE_FRAMES;
+      this.show(`MOUSE ${this.sensitivity}%`);
     }
+    if (input.pressed('mute')) this.show(this.sounds.toggleMute() ? 'SOUND OFF' : 'SOUND ON');
 
     if (this.paused) {
       // The press that resumes the game does nothing else.
-      if (input.pressed('pause') || input.pressed('fire')) this.paused = false;
+      if (input.pressed('pause') || input.pressed('fire')) this.setPaused(false);
       return;
     }
     if (input.pressed('pause') || input.released) {
-      this.paused = true;
+      this.setPaused(true);
       return;
     }
     if (this.play.phase === 'over') {
-      if (input.pressed('fire')) this.play = newPlay();
+      if (input.pressed('fire')) this.play = this.newPlay();
       return;
     }
     if (this.play.phase === 'won' && input.pressed('fire') && this.play.phaseFrames > ENDING_GUARD) {
       // The first press skips to the end, the next one starts a new game.
       if (this.play.phaseFrames < ENDING_FRAMES) this.play.phaseFrames = ENDING_FRAMES;
-      else this.play = newPlay();
+      else this.play = this.newPlay();
+      if (this.play.phase === 'won') this.sounds.stopTune();
       return;
     }
     this.play.update(input);
     this.highScore = Math.max(this.highScore, this.play.score);
+  }
+
+  /** The clock picks which capsules will come. Everything after that is reproducible. */
+  private newPlay(): Play {
+    return new Play(Date.now(), (name) => this.sounds.play(name));
+  }
+
+  private setPaused(paused: boolean): void {
+    this.paused = paused;
+    this.sounds.setPaused(paused);
+  }
+
+  private show(notice: string): void {
+    this.notice = notice;
+    this.noticeFrames = NOTICE_FRAMES;
   }
 
   render(ctx: CanvasRenderingContext2D): void {
@@ -146,7 +165,7 @@ export class Game {
       drawTextCentered(ctx, 'CLICK OR SPACE', LINE_1, PAL.white);
       drawTextCentered(ctx, 'TO LAUNCH', LINE_2, PAL.white);
     }
-    if (this.noticeFrames > 0) drawTextCentered(ctx, `MOUSE ${this.sensitivity}%`, 26, PAL.yellow);
+    if (this.noticeFrames > 0) drawTextCentered(ctx, this.notice, 26, PAL.yellow);
   }
 
   /** Dev builds: drop a capsule in the middle, in place of any that is falling. */

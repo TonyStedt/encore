@@ -8,6 +8,8 @@ export class Ball {
   x = 0;
   y = 0;
   resting = true;
+  /** It touched the craft during the last update. */
+  landed = false;
   speed: number = BALL.minSpeed;
   /** Direction of flight, one unit long. */
   dirX = 0;
@@ -31,6 +33,7 @@ export class Ball {
 
   /** Call after the craft has moved. */
   update(craft: Craft, obstacle: Obstacle, fire: boolean): void {
+    this.landed = false;
     if (this.resting) {
       this.rest(craft);
       this.restFrames++;
@@ -135,6 +138,7 @@ export class Ball {
       this.y = craft.y - BALL.size;
       this.bounced();
       this.idleBounces = 0;
+      this.landed = true;
       if (craft.power === 'C') this.stick(craft);
       else this.aimFrom(craft);
     }

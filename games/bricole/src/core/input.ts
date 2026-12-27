@@ -1,6 +1,6 @@
 import { KEYS, MOUSE, PAD } from './config.ts';
 
-export type Action = 'fire' | 'pause';
+export type Action = 'fire' | 'pause' | 'mute';
 type Key = Action | 'left' | 'right' | 'slow';
 
 /** What the game reads each frame. The attract mode's autopilot will implement this too. */
@@ -23,6 +23,7 @@ const KEYMAP: Record<string, Key> = {
   ShiftRight: 'slow',
   Space: 'fire',
   KeyP: 'pause',
+  KeyM: 'mute',
   Escape: 'pause',
 };
 

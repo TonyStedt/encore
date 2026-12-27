@@ -11,10 +11,12 @@ export interface Beam {
 export class Beams {
   flying: Beam[] = [];
 
-  fire(craft: Craft): void {
-    if (this.flying.length + 2 > BEAM.pairs * 2) return;
+  /** Returns whether there was room for another pair. */
+  fire(craft: Craft): boolean {
+    if (this.flying.length + 2 > BEAM.pairs * 2) return false;
     const y = craft.y - BEAM.h;
     this.flying.push({ x: craft.x + BEAM.inset, y }, { x: craft.x + craft.w - BEAM.inset - BEAM.w, y });
+    return true;
   }
 
   update(bricks: Bricks): void {

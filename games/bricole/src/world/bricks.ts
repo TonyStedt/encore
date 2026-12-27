@@ -31,10 +31,10 @@ export function silverHits(round: number): number {
 /** The bricks of one round. */
 export class Bricks implements Obstacle {
   private readonly cells: (Brick | null)[][];
-  private readonly onBreak: (brick: Brick) => void;
+  private readonly onHit: (brick: Brick, broke: boolean) => void;
 
-  constructor(rows: readonly string[], round: number, onBreak: (brick: Brick) => void = () => {}) {
-    this.onBreak = onBreak;
+  constructor(rows: readonly string[], round: number, onHit: (brick: Brick, broke: boolean) => void = () => {}) {
+    this.onHit = onHit;
     if (rows.length > BRICK.rows) throw new Error(`Layout has ${rows.length} rows, at most ${BRICK.rows} fit`);
     this.cells = rows.map((row, r) => {
       if (row.length !== BRICK.columns) throw new Error(`Row ${r} has ${row.length} cells, expected ${BRICK.columns}`);
@@ -94,10 +94,11 @@ export class Bricks implements Obstacle {
     brick.hits--;
     if (brick.hits > 0) {
       brick.glint = GLINT.frames;
+      this.onHit(brick, false);
       return false;
     }
     this.cells[r][c] = null;
-    this.onBreak(brick);
+    this.onHit(brick, true);
     return true;
   }
 }

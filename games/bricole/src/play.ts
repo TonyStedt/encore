@@ -1,4 +1,5 @@
 import { Rng } from '@encore/shared/rng';
+import type { SoundName } from './audio/audio.ts';
 import { BALL, BEAM, BOSS, CAPSULE, ENEMY, EXIT, INTRO, PAUSES, SCREEN_W, START_CRAFT } from './core/config.ts';
 import type { Controls } from './core/input.ts';
 import { brickScore, extraCraftAt, SCORES } from './core/scores.ts';
@@ -23,6 +24,10 @@ import type { Round } from './world/rounds/types.ts';
  * - `over`: no craft left.
  */
 type Phase = 'intro' | 'playing' | 'wreck' | 'leaving' | 'cleared' | 'crumble' | 'won' | 'over';
+
+/** The sound that goes with the start of a phase, and with a capsule that has its own. */
+const ENTERING: Partial<Record<Phase, SoundName>> = { wreck: 'lost', crumble: 'bossFall', won: 'ending', over: 'over' };
+const CAUGHT: Partial<Record<CapsuleKind, SoundName>> = { E: 'enlarge', B: 'exit', P: 'extra' };
 
 /** One game: rounds, bricks, craft, balls, capsules and score. */
 export class Play {
@@ -56,7 +61,10 @@ export class Play {
   /** A P has been released for this craft. */
   private playerReleased = false;
 
-  constructor(seed: number) {
+  private readonly sound: (name: SoundName) => void;
+
+  constructor(seed: number, sound: (name: SoundName) => void = () => {}) {
+    this.sound = sound;
     this.rng = new Rng(seed);
     this.startRound(1);
   }
@@ -105,12 +113,14 @@ export class Play {
     while (this.score >= extraCraftAt(this.extrasEarned)) {
       this.extrasEarned++;
       this.reserve++;
+      this.sound('extra');
     }
   }
 
   /** What a capsule does when the craft catches it. */
   take(kind: CapsuleKind): void {
     this.addScore(SCORES.capsule);
+    this.sound(CAUGHT[kind] ?? 'capsule');
     if (kind === 'P') {
       this.reserve++;
       return;
@@ -147,9 +157,10 @@ export class Play {
     }
 
     this.updateCapsule();
-    if (fire && craft.armed) this.beams.fire(craft);
+    if (fire && craft.armed && this.beams.fire(craft)) this.sound('laser');
     this.beams.update(bricks);
     for (const ball of this.balls) ball.update(craft, this.boss ?? bricks, fire);
+    if (this.balls.some((ball) => ball.landed)) this.sound('craft');
     this.balls = this.balls.filter((ball) => !ball.lost);
     if (!this.boss) this.updateEnemies();
     if (this.balls.some((ball) => !ball.resting)) this.launched = true;
@@ -162,8 +173,14 @@ export class Play {
 
   private updateBoss(boss: Boss): void {
     boss.update(this.craft, this.balls.some((ball) => !ball.resting));
+    if (boss.shots.some((shot) => shot.age === 0)) this.sound('bossShot');
     if (boss.defeated) this.endPlaying('crumble');
     else if (boss.shotHits(this.craft)) this.endPlaying('wreck');
+  }
+
+  private bossHit(): void {
+    this.addScore(SCORES.boss);
+    this.sound('bossHit');
   }
 
   private updateEnemies(): void {
@@ -171,7 +188,10 @@ export class Play {
     enemies.update(craft, bricks, this.round, this.balls.some((ball) => !ball.resting), this.rng);
     const hit = (x: number, y: number, w: number, h: number) => {
       const enemy = enemies.hit({ x, y, w, h });
-      if (enemy) this.addScore(SCORES.enemy);
+      if (enemy) {
+        this.addScore(SCORES.enemy);
+        this.sound('enemy');
+      }
       return enemy;
     };
     for (const ball of this.balls) {
@@ -190,6 +210,11 @@ export class Play {
     const caught = capsule.touches(this.craft);
     if (caught || capsule.lost) this.capsule = null;
     if (caught) this.take(capsule.kind);
+  }
+
+  private brickHit(brick: Brick, broke: boolean): void {
+    this.sound(brick.kind === 'S' || brick.kind === 'X' ? 'metal' : 'brick');
+    if (broke) this.brickBroke(brick);
   }
 
   private brickBroke(brick: Brick): void {
@@ -230,15 +255,16 @@ export class Play {
   /** Also where the debug keys and tests come in. */
   startRound(round: number): void {
     this.round = round;
-    this.bricks = new Bricks(this.layout.rows, round, (brick) => this.brickBroke(brick));
+    this.bricks = new Bricks(this.layout.rows, round, (brick, broke) => this.brickHit(brick, broke));
     this.serve();
+    this.sound(round === 1 ? 'start' : this.boss ? 'bossRound' : 'round');
   }
 
   /** A plain craft in the middle with a new ball on it, and the exit closed. */
   private serve(): void {
     this.exitFrames = null;
     this.craft.reset();
-    this.boss = this.round === BOSS_ROUND ? new Boss(() => this.addScore(SCORES.boss)) : null;
+    this.boss = this.round === BOSS_ROUND ? new Boss(() => this.bossHit()) : null;
     this.balls = [new Ball(this.craft)];
     this.beams.flying = [];
     this.capsule = null;
@@ -249,5 +275,7 @@ export class Play {
   private enter(phase: Phase): void {
     this.phase = phase;
     this.phaseFrames = 0;
+    const sound = ENTERING[phase];
+    if (sound) this.sound(sound);
   }
 }

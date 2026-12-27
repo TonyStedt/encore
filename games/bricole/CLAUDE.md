@@ -4,8 +4,8 @@ A faithful tribute to a classic 1986 ball-and-brick arcade game (referred to bel
 original"). The full spec is in [SPEC.md](SPEC.md); read it before any phase of work. This file
 summarizes the conventions that apply to every change.
 
-**Status:** Phase 6 of 10 done: the whole game can be played, from round 1 to the boss and the ending.
-No sound, attract mode, second player, continue or saved high scores yet.
+**Status:** Phase 7 of 10 done: the whole game can be played, from round 1 to the boss and the ending,
+with sound. No attract mode, second player, continue or saved high scores yet.
 
 ## Commands
 
@@ -58,7 +58,7 @@ No sound, attract mode, second player, continue or saved high scores yet.
   Otherwise the craft follows the cursor, so the game works where pointer lock is refused.
 - Losing the capture (Esc) pauses. The press that resumes does nothing else.
 - Current keys: mouse or Left/Right or A/D to move · Shift for slow · click or Space to fire · P/Esc
-  to pause · + and - for mouse sensitivity (saved as `bricole.sensitivity`). Gamepad: stick or D-pad,
+  to pause · M for sound on/off · + and - for mouse sensitivity (saved as `bricole.sensitivity`). Gamepad: stick or D-pad,
   A to fire, Start to pause.
 
 ## Ball
@@ -78,7 +78,7 @@ No sound, attract mode, second player, continue or saved high scores yet.
 - Silver gets tougher every eight rounds, so use less of it late: 30 bricks are 150 hits from round 25.
 - Enemies need a gap of 16 px both ways. Some rounds shut them out until the ball makes a hole.
 - `Bricks` (`src/world/bricks.ts`) holds the grid and refuses bad layouts. `strike()` hits whatever a
-  square would overlap, and `onBreak` tells `Play` about each broken brick.
+  square would overlap, and `onHit` tells `Play` about each hit.
 - `Play` (`src/play.ts`) is one game: rounds, lives and score, in the phases `intro`, `playing`,
   `wreck`, `leaving`, `cleared`, `crumble`, `won` and `over`. It knows nothing about drawing.
 - All score values are in `src/core/scores.ts`, with the extra craft thresholds.
@@ -111,6 +111,19 @@ No sound, attract mode, second player, continue or saved high scores yet.
 - The ending (`src/ui/ending.ts`) is a function of the frame number, with no state. `src/ui/typed.ts`
   types out its pages; the story in phase 8 can use it too.
 - The tests don't load the pictures. After changing anything in `src/gfx/`, open the game.
+
+## Audio
+
+- `src/audio/`: `synth.ts` (square waves and noise, nothing else), `effects.ts` (every effect and its
+  volume), `tunes.ts` (melodies as `[MIDI note, beats]`, at most three voices) and `audio.ts` (the engine).
+- `Play` gets a function to call with the name of a sound, and knows nothing more. Use that for new ones.
+- The craft, coloured bricks and metal have one tone each, from one chord. Walls are silent. There is no
+  music during play.
+- The tunes for `start`, `round` and `bossRound` have to end within `INTRO`. A test checks it.
+- `initials` is for the high score entry in phase 8, and nothing plays it yet.
+- Sound starts at the first key press or click, as browsers require. Pausing holds it. M turns it off
+  (saved as `bricole.muted`).
+- To check levels, render onto an `OfflineAudioContext`: many sounds at once must stay below 1.
 
 ## Debugging
 
