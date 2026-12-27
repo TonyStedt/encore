@@ -50,6 +50,8 @@ export class Flow {
   credits = 0;
   /** Set by the debug keys. The scores of this game stay in this browser. */
   test = false;
+  /** Set by the debug overlay: no craft is lost. Makes it a test. */
+  safe = false;
 
   readonly highScores: HighScores;
   private readonly sounds: Sounds;
@@ -125,6 +127,8 @@ export class Flow {
 
   private updatePlay(controls: MenuControls): void {
     const play = this.players[this.active].play!;
+    play.safe = this.safe;
+    if (this.safe) this.test = true;
     if (play.phase === 'won') {
       this.updateEnding(play, controls);
       return;

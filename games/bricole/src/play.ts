@@ -48,6 +48,8 @@ export class Play {
   phaseFrames = 0;
   /** A ball has been launched in this game. */
   launched = false;
+  /** For the debug overlay: the last ball comes back from the bottom, and the boss's shots do nothing. */
+  safe = false;
 
   /** From 1. */
   round = 1;
@@ -161,6 +163,7 @@ export class Play {
     this.beams.update(bricks);
     for (const ball of this.balls) ball.update(craft, this.boss ?? bricks, fire);
     if (this.balls.some((ball) => ball.landed)) this.sound('craft');
+    if (this.safe && this.balls.every((ball) => ball.lost)) this.balls[0].comeBack();
     this.balls = this.balls.filter((ball) => !ball.lost);
     if (!this.boss) this.updateEnemies();
     if (this.balls.some((ball) => !ball.resting)) this.launched = true;
@@ -175,7 +178,7 @@ export class Play {
     boss.update(this.craft, this.balls.some((ball) => !ball.resting));
     if (boss.shots.some((shot) => shot.age === 0)) this.sound('bossShot');
     if (boss.defeated) this.endPlaying('crumble');
-    else if (boss.shotHits(this.craft)) this.endPlaying('wreck');
+    else if (!this.safe && boss.shotHits(this.craft)) this.endPlaying('wreck');
   }
 
   private bossHit(): void {

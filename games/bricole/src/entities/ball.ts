@@ -63,6 +63,12 @@ export class Ball {
     this.bounces = 0;
   }
 
+  /** Up again from the bottom of the screen. */
+  comeBack(): void {
+    this.y = SCREEN_H - BALL.size;
+    this.dirY = -Math.abs(this.dirY);
+  }
+
   /** Bounce off something whose middle is at (x, y). It has to be gone afterwards. */
   deflect(x: number, y: number): void {
     const dx = this.x + BALL.size / 2 - x;

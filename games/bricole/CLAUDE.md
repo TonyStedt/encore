@@ -4,8 +4,8 @@ A faithful tribute to a classic 1986 ball-and-brick arcade game (referred to bel
 original"). The full spec is in [SPEC.md](SPEC.md); read it before any phase of work. This file
 summarizes the conventions that apply to every change.
 
-**Status:** Phase 8 of 10 done: the whole game, with sound, title, story, demo, two players, continue
-and high scores. The debug overlay (9) and publishing (10) are left.
+**Status:** Phase 9 of 10 done: the whole game, with every screen around it, and a debug overlay.
+Publishing it in the arcade (10) is left.
 
 ## Commands
 
@@ -149,9 +149,19 @@ and high scores. The debug overlay (9) and publishing (10) are left.
 
 ## Debugging
 
-- Dev builds only: N skips to the next round (at the boss: one more hit defeats it), B shows the next background, and 1 to 7 drop a capsule in the middle of the field (S, C, E, D, L, B, P).
-- In dev builds, `window.game` is available in the console. Gate debug features on
-  `import.meta.env.DEV`.
+- The debug overlay (`src/ui/debug.ts`) is in dev builds only. Its panel is an HTML element beside the
+  game, so it hides nothing unless the window is narrow.
+  - F1 opens the panel: frames and updates per second, work per frame, round, bricks left to break, power,
+    capsule, enemies, and the speed (px per frame) and angle of each ball.
+  - F2: no lost craft (`Flow.safe`). The last ball comes back from the bottom, and the boss's shots do nothing.
+  - F4: hitboxes. On the craft, the yellow lines are where the angle changes, and below the red line the
+    ball is no longer saved.
+  - While the panel is open: N and B for the next and previous round (with Shift, five), G for the next
+    background, and 1 to 7 drop a capsule (S, C, E, D, L, B, P). N on the title starts a game without the
+    story. At the boss, N means that one more hit defeats it.
+  - F2, N, B and the capsules make the game a test (`Flow.test`), so that its score is never shared.
+- In dev builds, `window.game` is available in the console.
+- Production builds leave all of this out. Keep it that way: gate debug features on `import.meta.env.DEV`.
 
 ## Build order
 

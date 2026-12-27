@@ -1,8 +1,7 @@
 import type { Sounds } from './audio/audio.ts';
-import { BOSS, CAPSULE, ENEMY, FLOW, INTRO, NOTICE_FRAMES, SCREEN_W } from './core/config.ts';
+import { ENEMY, FLOW, INTRO, NOTICE_FRAMES } from './core/config.ts';
 import type { HighScores } from './core/highscores.ts';
 import type { Input } from './core/input.ts';
-import { Capsule, type CapsuleKind } from './entities/capsules.ts';
 import { Flow, scoreOf } from './flow.ts';
 import { BACKGROUNDS } from './gfx/background.ts';
 import { drawBricks, drawBrickShadows } from './gfx/bricks.ts';
@@ -186,23 +185,6 @@ export class Game {
       drawTextCentered(ctx, 'TO LAUNCH', LINE_2, PAL.white);
     }
     if (this.noticeFrames > 0) drawTextCentered(ctx, this.notice, NOTICE_ROW, PAL.yellow);
-  }
-
-  /** Dev builds: drop a capsule in the middle, in place of any that is falling. */
-  dropCapsule(kind: CapsuleKind): void {
-    const { play, mode } = this.flow;
-    if (mode !== 'play' || play?.phase !== 'playing' || play.boss) return;
-    play.capsule = new Capsule(kind, SCREEN_W / 2 - CAPSULE.w / 2, 140);
-    this.flow.test = true;
-  }
-
-  /** Dev builds: go straight to the next round. From the boss, one more hit defeats it. */
-  skipRound(): void {
-    const { play, mode } = this.flow;
-    if (mode !== 'play' || !play || play.phase === 'won') return;
-    this.flow.test = true;
-    if (play.boss) play.boss.hits = BOSS.hits - 1;
-    else play.startRound(play.round + 1);
   }
 
   /** Dev builds: look at the next background. */
