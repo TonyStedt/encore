@@ -1,4 +1,4 @@
-import { CAPSULE, ENEMY, INTRO, NOTICE_FRAMES, SCREEN_W } from './core/config.ts';
+import { BOSS, CAPSULE, ENEMY, INTRO, NOTICE_FRAMES, SCREEN_W } from './core/config.ts';
 import type { Input } from './core/input.ts';
 import { Capsule, type CapsuleKind } from './entities/capsules.ts';
 import { BACKGROUNDS } from './gfx/background.ts';
@@ -9,15 +9,21 @@ import { drawTextCentered } from './gfx/font.ts';
 import { PAL } from './gfx/palette.ts';
 import { drawSprite, type Sprite } from './gfx/sprite.ts';
 import { craftSprite, sprites } from './gfx/sprites.ts';
+import { drawCrumbling, drawMask, maskSprite, shotSprite } from './gfx/mask.ts';
 import { drawPuff } from './gfx/puff.ts';
 import { enemySprite } from './gfx/solids.ts';
 import { drawWreck } from './gfx/wreck.ts';
 import { Play } from './play.ts';
+import { BOSS_ROUND } from './world/rounds/index.ts';
+import { drawEnding, ENDING_FRAMES } from './ui/ending.ts';
 import { drawHud } from './ui/hud.ts';
 
 /** Messages, in tile rows: below the lowest bricks, above the craft. */
 const LINE_1 = 22;
 const LINE_2 = 24;
+
+/** A press meant for the fight can't skip the ending in its first frames. */
+const ENDING_GUARD = 60;
 
 /** The clock picks which capsules will come. Everything after that is reproducible. */
 const newPlay = () => new Play(Date.now());
@@ -65,13 +71,24 @@ export class Game {
       if (input.pressed('fire')) this.play = newPlay();
       return;
     }
+    if (this.play.phase === 'won' && input.pressed('fire') && this.play.phaseFrames > ENDING_GUARD) {
+      // The first press skips to the end, the next one starts a new game.
+      if (this.play.phaseFrames < ENDING_FRAMES) this.play.phaseFrames = ENDING_FRAMES;
+      else this.play = newPlay();
+      return;
+    }
     this.play.update(input);
     this.highScore = Math.max(this.highScore, this.play.score);
   }
 
   render(ctx: CanvasRenderingContext2D): void {
     const { play } = this;
-    const { craft, capsule } = play;
+    if (play.phase === 'won') {
+      drawEnding(ctx, play.phaseFrames);
+      this.drawMessages(ctx);
+      return;
+    }
+    const { craft, capsule, boss } = play;
     const bricks = play.bricks.standing;
     ctx.fillStyle = PAL.black;
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -83,6 +100,9 @@ export class Game {
     if (capsule) things.push([capsuleSprite(capsule.kind, capsule.age), capsule.x, capsule.y]);
     for (const ball of play.balls) things.push([sprites.ball, ball.x, ball.y]);
 
+    for (const shot of boss?.shots ?? []) things.push([shotSprite(shot.age), shot.x, shot.y]);
+    const bossStands = boss !== null && play.phase !== 'crumble';
+
     const inset = (enemySprite(play.layout.enemy, 0).w - ENEMY.size) / 2;
     const enemies = play.enemies.flying.map((enemy): [Sprite, number, number] => {
       const sprite = enemySprite(play.layout.enemy, Math.floor(enemy.age / ENEMY.spinEvery));
@@ -92,6 +112,7 @@ export class Game {
     this.field.setBackground((play.layout.background + this.backgroundOffset) % BACKGROUNDS);
     this.field.drawGround(ctx, (layer) => {
       drawBrickShadows(layer, bricks);
+      if (bossStands) drawShadow(layer, maskSprite(boss), boss.x, boss.y);
       for (const [sprite, x, y] of [...enemies, ...things]) drawShadow(layer, sprite, x, y);
     });
     if (play.phase === 'wreck') drawWreck(ctx, craftNow, craft.x, craft.y, play.phaseFrames);
@@ -99,13 +120,19 @@ export class Game {
     if (play.exitFrames !== null) drawExit(ctx, play.exitFrames);
     play.enemies.hatches.forEach((frames, i) => drawHatch(ctx, i, frames));
     drawBricks(ctx, bricks);
+    if (bossStands) drawMask(ctx, boss);
+    else if (boss) drawCrumbling(ctx, boss.x, boss.y, play.phaseFrames);
     belowHatches(ctx, () => {
       for (const [sprite, x, y] of enemies) drawSprite(ctx, sprite, x, y);
     });
     for (const puff of play.enemies.puffs) drawPuff(ctx, puff);
     for (const [sprite, x, y] of things) drawSprite(ctx, sprite, x, y);
     drawHud(ctx, { score: play.score, highScore: this.highScore, reserve: play.reserve });
+    this.drawMessages(ctx);
+  }
 
+  private drawMessages(ctx: CanvasRenderingContext2D): void {
+    const { play } = this;
     if (this.paused) {
       drawTextCentered(ctx, 'PAUSED', LINE_1, PAL.white);
       drawTextCentered(ctx, 'CLICK TO GO ON', LINE_2, PAL.yellow);
@@ -124,12 +151,14 @@ export class Game {
 
   /** Dev builds: drop a capsule in the middle, in place of any that is falling. */
   dropCapsule(kind: CapsuleKind): void {
-    if (this.play.phase === 'playing') this.play.capsule = new Capsule(kind, SCREEN_W / 2 - CAPSULE.w / 2, 140);
+    if (this.play.phase === 'playing' && !this.play.boss) this.play.capsule = new Capsule(kind, SCREEN_W / 2 - CAPSULE.w / 2, 140);
   }
 
-  /** Dev builds: go straight to the next round. */
+  /** Dev builds: go straight to the next round. From the boss, one more hit defeats it. */
   skipRound(): void {
-    if (this.play.phase !== 'over') this.play.startRound(this.play.round + 1);
+    const { play } = this;
+    if (play.boss) play.boss.hits = BOSS.hits - 1;
+    else if (play.phase !== 'over' && play.round < BOSS_ROUND) play.startRound(play.round + 1);
   }
 
   /** Dev builds: look at the next background. */

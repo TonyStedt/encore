@@ -1,14 +1,15 @@
 import { Rng } from '@encore/shared/rng';
-import { BALL, BEAM, CAPSULE, ENEMY, EXIT, INTRO, PAUSES, SCREEN_W, START_CRAFT } from './core/config.ts';
+import { BALL, BEAM, BOSS, CAPSULE, ENEMY, EXIT, INTRO, PAUSES, SCREEN_W, START_CRAFT } from './core/config.ts';
 import type { Controls } from './core/input.ts';
 import { brickScore, extraCraftAt, SCORES } from './core/scores.ts';
 import { Ball } from './entities/ball.ts';
 import { Beams } from './entities/beams.ts';
+import { Boss } from './entities/boss.ts';
 import { Capsule, type CapsuleKind, drawKind } from './entities/capsules.ts';
 import { Craft } from './entities/craft.ts';
 import { Enemies } from './entities/enemies.ts';
 import { type Brick, Bricks } from './world/bricks.ts';
-import { ROUNDS } from './world/rounds/index.ts';
+import { BOSS_ROUND, bossRound, ROUNDS } from './world/rounds/index.ts';
 import type { Round } from './world/rounds/types.ts';
 
 /**
@@ -17,9 +18,11 @@ import type { Round } from './world/rounds/types.ts';
  * - `wreck`: the last ball was lost and the craft breaks up.
  * - `leaving`: the craft goes out through the exit.
  * - `cleared`: a short pause before the next round.
+ * - `crumble`: the boss is defeated and falls apart.
+ * - `won`: the ending. It lasts until the player starts a new game.
  * - `over`: no craft left.
  */
-type Phase = 'intro' | 'playing' | 'wreck' | 'leaving' | 'cleared' | 'over';
+type Phase = 'intro' | 'playing' | 'wreck' | 'leaving' | 'cleared' | 'crumble' | 'won' | 'over';
 
 /** One game: rounds, bricks, craft, balls, capsules and score. */
 export class Play {
@@ -27,6 +30,8 @@ export class Play {
   readonly beams = new Beams();
   readonly enemies = new Enemies();
   bricks!: Bricks;
+  /** Only in the last round. A new one for each craft, so all the hits have to be made with one. */
+  boss: Boss | null = null;
   /** Empty outside of `intro` and `playing`. */
   balls: Ball[] = [];
   /** Only one falls at a time. */
@@ -56,9 +61,8 @@ export class Play {
     this.startRound(1);
   }
 
-  /** The rounds start over after the last one, until all of them are made. */
   get layout(): Round {
-    return ROUNDS[(this.round - 1) % ROUNDS.length];
+    return this.round === BOSS_ROUND ? bossRound : ROUNDS[this.round - 1];
   }
 
   update(controls: Controls): void {
@@ -86,6 +90,11 @@ export class Play {
         this.craft.update(controls);
         if (this.phaseFrames >= PAUSES.cleared) this.startRound(this.round + 1);
         break;
+      case 'crumble':
+        this.craft.update(controls);
+        if (this.phaseFrames >= BOSS.crumble) this.enter('won');
+        break;
+      case 'won':
       case 'over':
         break;
     }
@@ -140,13 +149,21 @@ export class Play {
     this.updateCapsule();
     if (fire && craft.armed) this.beams.fire(craft);
     this.beams.update(bricks);
-    for (const ball of this.balls) ball.update(craft, bricks, fire);
+    for (const ball of this.balls) ball.update(craft, this.boss ?? bricks, fire);
     this.balls = this.balls.filter((ball) => !ball.lost);
-    this.updateEnemies();
+    if (!this.boss) this.updateEnemies();
     if (this.balls.some((ball) => !ball.resting)) this.launched = true;
 
-    if (bricks.cleared) this.endPlaying('cleared');
-    else if (this.balls.length === 0) this.endPlaying('wreck');
+    if (this.boss) this.updateBoss(this.boss);
+    else if (bricks.cleared) this.endPlaying('cleared');
+    if (this.phase !== 'playing') return;
+    if (this.balls.length === 0) this.endPlaying('wreck');
+  }
+
+  private updateBoss(boss: Boss): void {
+    boss.update(this.craft, this.balls.some((ball) => !ball.resting));
+    if (boss.defeated) this.endPlaying('crumble');
+    else if (boss.shotHits(this.craft)) this.endPlaying('wreck');
   }
 
   private updateEnemies(): void {
@@ -191,7 +208,8 @@ export class Play {
     this.capsule = new Capsule(kind, brick.x, brick.y);
   }
 
-  private endPlaying(phase: 'wreck' | 'leaving' | 'cleared'): void {
+  private endPlaying(phase: 'wreck' | 'leaving' | 'cleared' | 'crumble'): void {
+    if (this.boss) this.boss.shots = [];
     this.balls = [];
     this.beams.flying = [];
     this.capsule = null;
@@ -220,6 +238,7 @@ export class Play {
   private serve(): void {
     this.exitFrames = null;
     this.craft.reset();
+    this.boss = this.round === BOSS_ROUND ? new Boss(() => this.addScore(SCORES.boss)) : null;
     this.balls = [new Ball(this.craft)];
     this.beams.flying = [];
     this.capsule = null;

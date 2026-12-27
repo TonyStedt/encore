@@ -4,9 +4,8 @@ A faithful tribute to a classic 1986 ball-and-brick arcade game (referred to bel
 original"). The full spec is in [SPEC.md](SPEC.md); read it before any phase of work. This file
 summarizes the conventions that apply to every change.
 
-**Status:** Phase 5 of 10 done (screen, craft, controls, ball, capsules, enemies, scoring, lives, and all
-32 rounds of bricks). Until the boss is made, round 1 follows round 32. The high score lasts until the
-page is closed.
+**Status:** Phase 6 of 10 done: the whole game can be played, from round 1 to the boss and the ending.
+No sound, attract mode, second player, continue or saved high scores yet.
 
 ## Commands
 
@@ -81,7 +80,7 @@ page is closed.
 - `Bricks` (`src/world/bricks.ts`) holds the grid and refuses bad layouts. `strike()` hits whatever a
   square would overlap, and `onBreak` tells `Play` about each broken brick.
 - `Play` (`src/play.ts`) is one game: rounds, lives and score, in the phases `intro`, `playing`,
-  `wreck`, `leaving`, `cleared` and `over`. It knows nothing about drawing.
+  `wreck`, `leaving`, `cleared`, `crumble`, `won` and `over`. It knows nothing about drawing.
 - All score values are in `src/core/scores.ts`, with the extra craft thresholds.
 
 ## Capsules
@@ -102,9 +101,20 @@ page is closed.
 - Their pictures are rendered at startup from small 3D shapes in `src/gfx/solids.ts`.
 - Messages go in tile rows 22 to 26, below the lowest row a layout can use.
 
+## Boss and ending
+
+- Round 33 has a `Boss` (`src/entities/boss.ts`, tuned in `BOSS` and `SHOT`) in place of bricks. Both are
+  an `Obstacle`, which is all the ball knows about. Every craft gets a new boss, so the hits start over.
+- Its outline is in `src/world/mask-shape.ts`, used for bouncing and for the picture. The picture is a
+  relief carved and lit in `src/gfx/mask.ts` when the game starts.
+- Tuned with a simulated player who dodges and aims a little: it won about 4 fights in 10 per craft.
+- The ending (`src/ui/ending.ts`) is a function of the frame number, with no state. `src/ui/typed.ts`
+  types out its pages; the story in phase 8 can use it too.
+- The tests don't load the pictures. After changing anything in `src/gfx/`, open the game.
+
 ## Debugging
 
-- Dev builds only: N skips to the next round, B shows the next background, and 1 to 7 drop a capsule in the middle of the field (S, C, E, D, L, B, P).
+- Dev builds only: N skips to the next round (at the boss: one more hit defeats it), B shows the next background, and 1 to 7 drop a capsule in the middle of the field (S, C, E, D, L, B, P).
 - In dev builds, `window.game` is available in the console. Gate debug features on
   `import.meta.env.DEV`.
 

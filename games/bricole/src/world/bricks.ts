@@ -17,13 +17,19 @@ export interface Brick {
 
 export type Strike = 'missed' | 'hit' | 'broke';
 
+/** What the ball can bounce off: the bricks, or the boss. */
+export interface Obstacle {
+  /** Hit whatever something with its top-left corner at (x, y) would overlap. */
+  strike(x: number, y: number, w: number, h?: number): Strike;
+}
+
 /** Silver takes 2 hits, and one more for every eight rounds. */
 export function silverHits(round: number): number {
   return 2 + Math.floor((round - 1) / 8);
 }
 
 /** The bricks of one round. */
-export class Bricks {
+export class Bricks implements Obstacle {
   private readonly cells: (Brick | null)[][];
   private readonly onBreak: (brick: Brick) => void;
 

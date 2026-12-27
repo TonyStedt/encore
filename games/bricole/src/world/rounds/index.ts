@@ -32,7 +32,7 @@ import { round31 } from './round31.ts';
 import { round32 } from './round32.ts';
 import type { Round } from './types.ts';
 
-/** In playing order. Round 1 is first. */
+/** In playing order. Round 1 is first. The boss comes after the last one. */
 export const ROUNDS: readonly Round[] = [
   round01,
   round02,
@@ -67,3 +67,8 @@ export const ROUNDS: readonly Round[] = [
   round31,
   round32,
 ];
+
+export const BOSS_ROUND = ROUNDS.length + 1;
+
+/** LE MASQUE stands where the bricks would be, and no enemies come. */
+export const bossRound: Round = { name: 'Le Masque', background: 0, enemy: 'top', rows: [] };

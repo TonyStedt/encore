@@ -99,6 +99,30 @@ export const ENEMY = {
 /** At the start of a round and of each craft: "ROUND n", then "READY". Frames. */
 export const INTRO = { round: 60, ready: 50 } as const;
 
+/** LE MASQUE, in round 33. Times in frames. */
+export const BOSS = {
+  x: 80,
+  y: 44,
+  w: 64,
+  h: 96,
+  /** Hits to defeat it, all with the same craft. */
+  hits: 16,
+  /** It flashes for this long, and can't be hit again until then. */
+  flash: 16,
+  /** Middle of the mouth, from the top. */
+  mouthY: 72,
+  opening: 20,
+  /** It spits this many shots, this far apart, and then rests with its mouth shut. */
+  shots: 3,
+  between: 48,
+  rest: 150,
+  /** From the last hit until it is gone. */
+  crumble: 170,
+} as const;
+
+/** What it spits. */
+export const SHOT = { size: 7, speed: 1.4, flickerEvery: 4 } as const;
+
 /** Frames that the lost craft takes to break up, and the pauses after a cleared round and after leaving. */
 export const PAUSES = { wreck: 75, cleared: 90, left: 20 } as const;
 

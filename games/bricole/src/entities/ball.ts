@@ -1,5 +1,5 @@
 import { BALL, CRAFT, FIELD, SCREEN_H } from '../core/config.ts';
-import type { Bricks, Strike } from '../world/bricks.ts';
+import type { Obstacle, Strike } from '../world/bricks.ts';
 import type { Craft } from './craft.ts';
 
 /** A ball rests on the craft until it is launched, then flies until it falls out at the bottom. */
@@ -30,7 +30,7 @@ export class Ball {
   }
 
   /** Call after the craft has moved. */
-  update(craft: Craft, bricks: Bricks, fire: boolean): void {
+  update(craft: Craft, obstacle: Obstacle, fire: boolean): void {
     if (this.resting) {
       this.rest(craft);
       this.restFrames++;
@@ -40,7 +40,7 @@ export class Ball {
     // Steps of at most 1 px, so that nothing can be passed through.
     const steps = Math.ceil(this.speed);
     const length = this.speed / steps;
-    for (let i = 0; i < steps && !this.resting; i++) this.step(craft, bricks, length);
+    for (let i = 0; i < steps && !this.resting; i++) this.step(craft, obstacle, length);
   }
 
   /** Go with the craft, without the wait for the launch passing. */
@@ -99,16 +99,16 @@ export class Ball {
   }
 
   /**
-   * Sideways first, then up or down. A move that would end inside a brick is not made: the ball turns
+   * Sideways first, then up or down. A move that would end inside a brick (or the boss) is not made: the ball turns
    * instead. So it is never inside one, and cannot slip between two that meet at a corner.
    */
-  private step(craft: Craft, bricks: Bricks, length: number): void {
+  private step(craft: Craft, obstacle: Obstacle, length: number): void {
     const x = this.x + this.dirX * length;
     if (x < FIELD.left || x + BALL.size > FIELD.right) {
       this.dirX = -this.dirX;
       this.bounced();
     } else {
-      const strike = bricks.strike(x, this.y, BALL.size);
+      const strike = obstacle.strike(x, this.y, BALL.size);
       if (strike === 'missed') this.x = x;
       else {
         this.dirX = -this.dirX;
@@ -123,7 +123,7 @@ export class Ball {
       this.touchedTop = true;
       this.bounced();
     } else {
-      const strike = bricks.strike(this.x, y, BALL.size);
+      const strike = obstacle.strike(this.x, y, BALL.size);
       if (strike === 'missed') this.y = y;
       else {
         this.dirY = -this.dirY;
