@@ -24,6 +24,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev:escapade"],
       "port": 5174
+    },
+    {
+      "name": "bricole",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:bricole"],
+      "port": 5176
     }
   ]
 }

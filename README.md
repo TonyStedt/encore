@@ -8,6 +8,7 @@ and sound are original and made in code.
 | [site](site) | The arcade page, where you choose a game: https://tonystedt.github.io/encore/ |
 | [games/sortie](games/sortie) | SORTIE, a horizontal-scrolling shooter |
 | [games/escapade](games/escapade) | ESCAPADE, a sprite-scaling driving game |
+| [games/bricole](games/bricole) | BRICOLE, a ball-and-brick game (in progress, not in the arcade yet) |
 | [shared](shared) | Code the games share: game loop, seeded random numbers, high-score sync, the list of games |
 | [score-server](score-server) | Shared high-score tables and the arcade's list of games: a Cloudflare Worker with a D1 database, and the page to manage the list |
 
@@ -20,6 +21,7 @@ Run `npm install` once in this folder; it covers the arcade page, every game and
 | `npm run dev:site` | The arcade page on http://localhost:5175 |
 | `npm run dev:sortie` | SORTIE on http://localhost:5173 |
 | `npm run dev:escapade` | ESCAPADE on http://localhost:5174 |
+| `npm run dev:bricole` | BRICOLE on http://localhost:5176 |
 | `npm run manage` | The page to manage the arcade's games on http://localhost:8790. It changes the real list |
 | `npm run typecheck` | Checks the types everywhere |
 | `npm test` | Runs all the tests |

@@ -12,6 +12,7 @@
     "dev:site": "npm run dev -w site",
     "dev:sortie": "npm run dev -w sortie",
     "dev:escapade": "npm run dev -w escapade",
+    "dev:bricole": "npm run dev -w bricole",
     "manage": "npm run manage -w score-server",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm test --workspaces --if-present",
