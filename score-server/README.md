@@ -88,6 +88,8 @@ password, and the public Worker can only read the list.
   one, the arcade says "No score yet".
 - Removing a game takes it off the arcade page. Its scores are kept, and Undo
   puts it back. So does adding a game with the same id.
+- `category` (one of the rows in `categories`), `favourite` and `active` are in
+  the table, but the arcade and this page don't use them yet.
 - A clip is one picture with equal frames in rows, played on the cabinet's
   screen. A picture or clip can be 1.9 MB at most.
 - To try things without touching the real list, use `npm run manage:local`.

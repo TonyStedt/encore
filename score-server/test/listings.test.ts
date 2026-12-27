@@ -123,6 +123,22 @@ test("running a game's rules again leaves its listing alone", async () => {
   assert.deepEqual(await ids(), ['sortie', 'escapade']);
 });
 
+test('category, favourite and active have defaults and rules, and a saved change keeps them', async () => {
+  await manage('POST', '/api/starter');
+  const fields = () => ({
+    ...sqlite.prepare("SELECT category, favourite, active FROM listings WHERE id = 'sortie'").get(),
+  });
+  assert.deepEqual(fields(), { category: null, favourite: 0, active: 1 });
+
+  sqlite.exec("UPDATE listings SET category = 'shooter', favourite = 1, active = 0 WHERE id = 'sortie'");
+  assert.equal((await put('sortie', { ...TEXT, noclip: '1' })).status, 200);
+  assert.deepEqual(fields(), { category: 'shooter', favourite: 1, active: 0 });
+
+  assert.throws(() => sqlite.exec("UPDATE listings SET category = 'nonsense'"), /FOREIGN KEY/);
+  assert.throws(() => sqlite.exec('UPDATE listings SET favourite = 2'), /CHECK/);
+  assert.throws(() => sqlite.exec('UPDATE listings SET active = 2'), /CHECK/);
+});
+
 test('only the page itself, on this computer, can make changes', async () => {
   assert.equal((await manage('POST', '/api/starter', undefined, { Origin: 'https://evil.test' })).status, 403);
   assert.equal((await manage('POST', '/api/starter', undefined, {})).status, 403);
