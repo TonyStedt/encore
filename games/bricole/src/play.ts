@@ -1,36 +1,39 @@
 import { Rng } from '@encore/shared/rng';
-import { CAPSULE, EXIT, PAUSES, SCREEN_W, START_CRAFT } from './core/config.ts';
+import { BALL, BEAM, CAPSULE, ENEMY, EXIT, INTRO, PAUSES, SCREEN_W, START_CRAFT } from './core/config.ts';
 import type { Controls } from './core/input.ts';
 import { brickScore, extraCraftAt, SCORES } from './core/scores.ts';
 import { Ball } from './entities/ball.ts';
 import { Beams } from './entities/beams.ts';
 import { Capsule, type CapsuleKind, drawKind } from './entities/capsules.ts';
 import { Craft } from './entities/craft.ts';
+import { Enemies } from './entities/enemies.ts';
 import { type Brick, Bricks } from './world/bricks.ts';
 import { ROUNDS } from './world/rounds/index.ts';
 import type { Round } from './world/rounds/types.ts';
 
 /**
+ * - `intro`: the round number and READY. The craft moves, with a ball on it that can't be fired yet.
  * - `playing`: there is at least one ball, resting or flying.
  * - `wreck`: the last ball was lost and the craft breaks up.
  * - `leaving`: the craft goes out through the exit.
  * - `cleared`: a short pause before the next round.
  * - `over`: no craft left.
  */
-type Phase = 'playing' | 'wreck' | 'leaving' | 'cleared' | 'over';
+type Phase = 'intro' | 'playing' | 'wreck' | 'leaving' | 'cleared' | 'over';
 
 /** One game: rounds, bricks, craft, balls, capsules and score. */
 export class Play {
   readonly craft = new Craft();
   readonly beams = new Beams();
+  readonly enemies = new Enemies();
   bricks!: Bricks;
-  /** Empty outside of `playing`. */
+  /** Empty outside of `intro` and `playing`. */
   balls: Ball[] = [];
   /** Only one falls at a time. */
   capsule: Capsule | null = null;
   /** Frames since the exit opened. Null: closed. */
   exitFrames: number | null = null;
-  phase: Phase = 'playing';
+  phase: Phase = 'intro';
   /** Frames since the phase began. */
   phaseFrames = 0;
   /** A ball has been launched in this game. */
@@ -62,7 +65,13 @@ export class Play {
     this.phaseFrames++;
     if (this.exitFrames !== null) this.exitFrames++;
     this.bricks.update();
+    if (this.phase !== 'playing') this.enemies.updatePuffs();
     switch (this.phase) {
+      case 'intro':
+        this.craft.update(controls);
+        for (const ball of this.balls) ball.follow(this.craft);
+        if (this.phaseFrames >= INTRO.round + INTRO.ready) this.enter('playing');
+        break;
       case 'playing':
         this.updatePlaying(controls);
         break;
@@ -133,10 +142,28 @@ export class Play {
     this.beams.update(bricks);
     for (const ball of this.balls) ball.update(craft, bricks, fire);
     this.balls = this.balls.filter((ball) => !ball.lost);
+    this.updateEnemies();
     if (this.balls.some((ball) => !ball.resting)) this.launched = true;
 
     if (bricks.cleared) this.endPlaying('cleared');
     else if (this.balls.length === 0) this.endPlaying('wreck');
+  }
+
+  private updateEnemies(): void {
+    const { craft, bricks, enemies, beams } = this;
+    enemies.update(craft, bricks, this.round, this.balls.some((ball) => !ball.resting), this.rng);
+    const hit = (x: number, y: number, w: number, h: number) => {
+      const enemy = enemies.hit({ x, y, w, h });
+      if (enemy) this.addScore(SCORES.enemy);
+      return enemy;
+    };
+    for (const ball of this.balls) {
+      if (ball.resting) continue;
+      const enemy = hit(ball.x, ball.y, BALL.size, BALL.size);
+      if (enemy) ball.deflect(enemy.x + ENEMY.size / 2, enemy.y + ENEMY.size / 2);
+    }
+    beams.flying = beams.flying.filter((beam) => !hit(beam.x, beam.y, BEAM.w, BEAM.h));
+    hit(craft.x, craft.y, craft.w, craft.h);
   }
 
   private updateCapsule(): void {
@@ -168,6 +195,7 @@ export class Play {
     this.balls = [];
     this.beams.flying = [];
     this.capsule = null;
+    this.enemies.clear();
     this.enter(phase);
   }
 
@@ -181,7 +209,8 @@ export class Play {
     this.serve();
   }
 
-  private startRound(round: number): void {
+  /** Also where the debug keys and tests come in. */
+  startRound(round: number): void {
     this.round = round;
     this.bricks = new Bricks(this.layout.rows, round, (brick) => this.brickBroke(brick));
     this.serve();
@@ -192,7 +221,10 @@ export class Play {
     this.exitFrames = null;
     this.craft.reset();
     this.balls = [new Ball(this.craft)];
-    this.enter('playing');
+    this.beams.flying = [];
+    this.capsule = null;
+    this.enemies.clear();
+    this.enter('intro');
   }
 
   private enter(phase: Phase): void {

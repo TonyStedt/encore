@@ -43,6 +43,11 @@ export class Ball {
     for (let i = 0; i < steps && !this.resting; i++) this.step(craft, bricks, length);
   }
 
+  /** Go with the craft, without the wait for the launch passing. */
+  follow(craft: Craft): void {
+    this.rest(craft);
+  }
+
   /** Launch a new or caught ball. */
   release(craft: Craft): void {
     this.resting = false;
@@ -53,6 +58,15 @@ export class Ball {
   slowDown(): void {
     this.speed = BALL.minSpeed;
     this.bounces = 0;
+  }
+
+  /** Bounce off something whose middle is at (x, y). It has to be gone afterwards. */
+  deflect(x: number, y: number): void {
+    const dx = this.x + BALL.size / 2 - x;
+    const dy = this.y + BALL.size / 2 - y;
+    if (Math.abs(dx) > Math.abs(dy)) this.dirX = Math.sign(dx) * Math.abs(this.dirX);
+    else this.dirY = (Math.sign(dy) || 1) * Math.abs(this.dirY);
+    this.bounced();
   }
 
   /** This ball and two like it, one flying flatter and one steeper. */

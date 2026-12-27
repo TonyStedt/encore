@@ -38,11 +38,16 @@ test('round 1 can be cleared, scores every brick, and is followed by the next', 
   const play = new Play(1);
   const total = play.bricks.standing.reduce((sum, brick) => sum + brickScore(brick.kind, 1), 0);
   let frame = 0;
-  while (play.phase !== 'cleared' && frame < 60 * 60 * 20) follow(play, frame++);
+  let destroyed = 0;
+  while (play.phase !== 'cleared' && frame < 60 * 60 * 20) {
+    const puffs = play.enemies.puffs.length;
+    follow(play, frame++);
+    if (play.enemies.puffs.length > puffs) destroyed++;
+  }
   assert.equal(play.phase, 'cleared');
-  assert.equal(play.score, total);
+  assert.equal(play.score - 100 * destroyed, total);
   while (play.round === 1) follow(play, frame++);
-  assert.equal(play.phase, 'playing');
+  assert.equal(play.phase, 'intro');
   assert.equal(play.bricks.cleared, false);
 });
 

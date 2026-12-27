@@ -45,6 +45,24 @@ export class Field {
   }
 }
 
+/** A hatch on its way open: the doors slide back from the middle. `frames` is as in `Enemies.hatches`. */
+export function drawHatch(ctx: CanvasRenderingContext2D, hatch: number, frames: number): void {
+  const x = HATCHES.xs[hatch];
+  const half = Math.round(((HATCHES.w / 2 - 2) * frames) / HATCHES.opening);
+  ctx.fillStyle = PAL.black;
+  ctx.fillRect(x + HATCHES.w / 2 - half, TOP, 2 * half, WALL);
+}
+
+/** For drawing what comes out of a hatch: hidden above the wall. */
+export function belowHatches(ctx: CanvasRenderingContext2D, draw: () => void): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, TOP, SCREEN_W, SCREEN_H - TOP);
+  ctx.clip();
+  draw();
+  ctx.restore();
+}
+
 /** The open exit: the wall draws apart, and light runs through the gap. */
 export function drawExit(ctx: CanvasRenderingContext2D, frames: number): void {
   const half = Math.round((Math.min(frames / EXIT.opening, 1) * EXIT.h) / 2);

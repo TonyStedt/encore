@@ -1,17 +1,23 @@
-import { CAPSULE, NOTICE_FRAMES, SCREEN_W } from './core/config.ts';
+import { CAPSULE, ENEMY, INTRO, NOTICE_FRAMES, SCREEN_W } from './core/config.ts';
 import type { Input } from './core/input.ts';
 import { Capsule, type CapsuleKind } from './entities/capsules.ts';
 import { BACKGROUNDS } from './gfx/background.ts';
 import { drawBricks, drawBrickShadows } from './gfx/bricks.ts';
 import { capsuleSprite } from './gfx/capsules.ts';
-import { drawExit, drawShadow, Field } from './gfx/field.ts';
+import { belowHatches, drawExit, drawHatch, drawShadow, Field } from './gfx/field.ts';
 import { drawTextCentered } from './gfx/font.ts';
 import { PAL } from './gfx/palette.ts';
 import { drawSprite, type Sprite } from './gfx/sprite.ts';
 import { craftSprite, sprites } from './gfx/sprites.ts';
+import { drawPuff } from './gfx/puff.ts';
+import { enemySprite } from './gfx/solids.ts';
 import { drawWreck } from './gfx/wreck.ts';
 import { Play } from './play.ts';
 import { drawHud } from './ui/hud.ts';
+
+/** Messages, in tile rows: below the lowest bricks, above the craft. */
+const LINE_1 = 22;
+const LINE_2 = 24;
 
 /** The clock picks which capsules will come. Everything after that is reproducible. */
 const newPlay = () => new Play(Date.now());
@@ -77,34 +83,53 @@ export class Game {
     if (capsule) things.push([capsuleSprite(capsule.kind, capsule.age), capsule.x, capsule.y]);
     for (const ball of play.balls) things.push([sprites.ball, ball.x, ball.y]);
 
+    const inset = (enemySprite(play.layout.enemy, 0).w - ENEMY.size) / 2;
+    const enemies = play.enemies.flying.map((enemy): [Sprite, number, number] => {
+      const sprite = enemySprite(play.layout.enemy, Math.floor(enemy.age / ENEMY.spinEvery));
+      return [sprite, enemy.x - inset, enemy.y - inset];
+    });
+
     this.field.setBackground((play.layout.background + this.backgroundOffset) % BACKGROUNDS);
     this.field.drawGround(ctx, (layer) => {
       drawBrickShadows(layer, bricks);
-      for (const [sprite, x, y] of things) drawShadow(layer, sprite, x, y);
+      for (const [sprite, x, y] of [...enemies, ...things]) drawShadow(layer, sprite, x, y);
     });
     if (play.phase === 'wreck') drawWreck(ctx, craftNow, craft.x, craft.y, play.phaseFrames);
     this.field.drawWalls(ctx);
     if (play.exitFrames !== null) drawExit(ctx, play.exitFrames);
+    play.enemies.hatches.forEach((frames, i) => drawHatch(ctx, i, frames));
     drawBricks(ctx, bricks);
+    belowHatches(ctx, () => {
+      for (const [sprite, x, y] of enemies) drawSprite(ctx, sprite, x, y);
+    });
+    for (const puff of play.enemies.puffs) drawPuff(ctx, puff);
     for (const [sprite, x, y] of things) drawSprite(ctx, sprite, x, y);
     drawHud(ctx, { score: play.score, highScore: this.highScore, reserve: play.reserve });
 
     if (this.paused) {
-      drawTextCentered(ctx, 'PAUSED', 17, PAL.white);
-      drawTextCentered(ctx, 'CLICK TO GO ON', 19, PAL.yellow);
+      drawTextCentered(ctx, 'PAUSED', LINE_1, PAL.white);
+      drawTextCentered(ctx, 'CLICK TO GO ON', LINE_2, PAL.yellow);
     } else if (play.phase === 'over') {
-      drawTextCentered(ctx, 'GAME OVER', 18, PAL.white);
-      drawTextCentered(ctx, 'CLICK TO PLAY AGAIN', 20, PAL.yellow);
-    } else if (!play.launched) {
-      drawTextCentered(ctx, 'CLICK OR SPACE', 18, PAL.white);
-      drawTextCentered(ctx, 'TO LAUNCH', 20, PAL.white);
+      drawTextCentered(ctx, 'GAME OVER', LINE_1, PAL.white);
+      drawTextCentered(ctx, 'CLICK TO PLAY AGAIN', LINE_2, PAL.yellow);
+    } else if (play.phase === 'intro') {
+      drawTextCentered(ctx, `ROUND ${play.round}`, LINE_1, PAL.white);
+      if (play.phaseFrames >= INTRO.round) drawTextCentered(ctx, 'READY', LINE_2, PAL.white);
+    } else if (play.phase === 'playing' && !play.launched) {
+      drawTextCentered(ctx, 'CLICK OR SPACE', LINE_1, PAL.white);
+      drawTextCentered(ctx, 'TO LAUNCH', LINE_2, PAL.white);
     }
-    if (this.noticeFrames > 0) drawTextCentered(ctx, `MOUSE ${this.sensitivity}%`, 23, PAL.yellow);
+    if (this.noticeFrames > 0) drawTextCentered(ctx, `MOUSE ${this.sensitivity}%`, 26, PAL.yellow);
   }
 
   /** Dev builds: drop a capsule in the middle, in place of any that is falling. */
   dropCapsule(kind: CapsuleKind): void {
     if (this.play.phase === 'playing') this.play.capsule = new Capsule(kind, SCREEN_W / 2 - CAPSULE.w / 2, 140);
+  }
+
+  /** Dev builds: go straight to the next round. */
+  skipRound(): void {
+    if (this.play.phase !== 'over') this.play.startRound(this.play.round + 1);
   }
 
   /** Dev builds: look at the next background. */

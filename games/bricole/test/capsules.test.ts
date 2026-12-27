@@ -12,6 +12,7 @@ const controls = (fire = false, move = 0): Controls => ({ move, aim: null, press
 /** A game with the ball in the air, well away from everything. */
 function flying(): Play {
   const play = new Play(1);
+  while (play.phase === 'intro') play.update(controls());
   play.update(controls(true));
   return play;
 }
@@ -56,7 +57,7 @@ test('capsules fall one at a time, never from silver or with several balls, and 
   for (let seed = 0; seed < 60; seed++) {
     const play = new Play(seed);
     let players = 0;
-    for (let i = 0; i < 6000 && play.phase === 'playing'; i++) {
+    for (let i = 0; i < 6000 && (play.phase === 'intro' || play.phase === 'playing'); i++) {
       const before = play.capsule;
       const silver = play.bricks.standing.filter((b) => b.kind === 'S');
       const several = play.balls.length > 1;
@@ -203,7 +204,7 @@ test('B opens the exit, which leads to the next round', () => {
   assert.equal(play.score, score + SCORES.exit);
   run(play, Math.ceil(100 / EXIT.speed));
   assert.equal(play.round, 2);
-  assert.equal(play.phase, 'playing');
+  assert.equal(play.phase, 'intro');
   assert.equal(play.exitFrames, null);
 });
 

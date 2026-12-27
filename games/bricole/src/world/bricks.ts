@@ -46,26 +46,41 @@ export class Bricks {
     return this.standing.every((brick) => brick.kind === 'X');
   }
 
+  /** Lower edge of the lowest brick. */
+  get bottom(): number {
+    return Math.max(FIELD.top, ...this.standing.map((brick) => brick.y + BRICK.h));
+  }
+
   update(): void {
     for (const brick of this.standing) if (brick.glint > 0) brick.glint--;
   }
 
+  /** Whether something with its top-left corner at (x, y) would overlap a brick. */
+  blocks(x: number, y: number, w: number, h: number = w): boolean {
+    return this.under(x, y, w, h).length > 0;
+  }
+
   /** Hit every brick that something with its top-left corner at (x, y) would overlap. */
   strike(x: number, y: number, w: number, h: number = w): Strike {
+    let result: Strike = 'missed';
+    for (const [r, c] of this.under(x, y, w, h)) {
+      if (this.hit(this.cells[r][c]!, r, c)) result = 'broke';
+      else if (result === 'missed') result = 'hit';
+    }
+    return result;
+  }
+
+  /** Rows and columns of the bricks that a rectangle overlaps. */
+  private under(x: number, y: number, w: number, h: number): [number, number][] {
     const firstColumn = Math.floor((x - FIELD.left) / BRICK.w);
     const lastColumn = Math.ceil((x + w - FIELD.left) / BRICK.w) - 1;
     const firstRow = Math.floor((y - FIELD.top) / BRICK.h);
     const lastRow = Math.ceil((y + h - FIELD.top) / BRICK.h) - 1;
-    let result: Strike = 'missed';
+    const found: [number, number][] = [];
     for (let r = firstRow; r <= lastRow; r++) {
-      for (let c = firstColumn; c <= lastColumn; c++) {
-        const brick = this.cells[r]?.[c];
-        if (!brick) continue;
-        if (this.hit(brick, r, c)) result = 'broke';
-        else if (result === 'missed') result = 'hit';
-      }
+      for (let c = firstColumn; c <= lastColumn; c++) if (this.cells[r]?.[c]) found.push([r, c]);
     }
-    return result;
+    return found;
   }
 
   /** Returns whether it broke. */

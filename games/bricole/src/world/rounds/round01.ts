@@ -4,6 +4,7 @@ import type { Round } from './types.ts';
 export const round01: Round = {
   name: 'Overture',
   background: 0,
+  enemy: 'top',
   rows: [
     '.............',
     '.............',

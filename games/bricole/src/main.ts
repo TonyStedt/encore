@@ -25,6 +25,7 @@ if (import.meta.env.DEV) {
   Object.assign(window, { game });
   window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyB') game.nextBackground();
+    if (e.code === 'KeyN') game.skipRound();
     const kind = CAPSULE_KINDS[Number(e.key) - 1];
     if (kind) game.dropCapsule(kind);
   });

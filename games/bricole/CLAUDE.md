@@ -4,8 +4,9 @@ A faithful tribute to a classic 1986 ball-and-brick arcade game (referred to bel
 original"). The full spec is in [SPEC.md](SPEC.md); read it before any phase of work. This file
 summarizes the conventions that apply to every change.
 
-**Status:** Phase 3 of 10 done (screen, craft, controls, ball, bricks, scoring, lives, round 1, capsules). Until
-more rounds are made, round 1 repeats. The high score lasts until the page is closed.
+**Status:** Phase 4 of 10 done (screen, craft, controls, ball, bricks, scoring, lives, capsules, enemies,
+round intro, rounds 1-10). Until more rounds are made, round 1 follows round 10. The high score lasts
+until the page is closed.
 
 ## Commands
 
@@ -59,7 +60,7 @@ more rounds are made, round 1 repeats. The high score lasts until the page is cl
 - Losing the capture (Esc) pauses. The press that resumes does nothing else.
 - Current keys: mouse or Left/Right or A/D to move · Shift for slow · click or Space to fire · P/Esc
   to pause · + and - for mouse sensitivity (saved as `bricole.sensitivity`). Gamepad: stick or D-pad,
-  A to fire, Start to pause. Dev builds: B shows the next background.
+  A to fire, Start to pause.
 
 ## Ball
 
@@ -73,11 +74,12 @@ more rounds are made, round 1 repeats. The high score lasts until the page is cl
 ## Rounds, bricks and score
 
 - A round is text in `src/world/rounds/`, 13 characters per row. The letters are explained in
-  `types.ts`. Register it in `index.ts` there.
+  `types.ts`. Register it in `index.ts` there. `test/rounds.test.ts` then checks that nothing is shut in
+  behind gold, that enemies have room at the top, and that a simple autopilot can clear it.
 - `Bricks` (`src/world/bricks.ts`) holds the grid and refuses bad layouts. `strike()` hits whatever a
   square would overlap, and `onBreak` tells `Play` about each broken brick.
-- `Play` (`src/play.ts`) is one game: rounds, lives and score, in the phases `playing`, `wreck`,
-  `cleared` and `over`. It knows nothing about drawing.
+- `Play` (`src/play.ts`) is one game: rounds, lives and score, in the phases `intro`, `playing`,
+  `wreck`, `leaving`, `cleared` and `over`. It knows nothing about drawing.
 - All score values are in `src/core/scores.ts`, with the extra craft thresholds.
 
 ## Capsules
@@ -89,9 +91,18 @@ more rounds are made, round 1 repeats. The high score lasts until the page is cl
 - The exit stays open until the round ends or the craft is lost.
 - Only `Play` uses random numbers. `Game` gives it a seed from the clock; tests give a fixed one.
 
+## Enemies
+
+- `src/entities/enemies.ts`, tuned in `ENEMY`. An `Enemy` comes out of a hatch, seeks its way down between
+  the bricks (sideways when blocked, up again in a dead end), and drifts in curves below them.
+- `Enemies` decides when and where they come, and keeps the hatches and the puffs. `Play` checks what
+  hits them: ball, beams, craft.
+- Their pictures are rendered at startup from small 3D shapes in `src/gfx/solids.ts`.
+- Messages go in tile rows 22 to 26, below the lowest row a layout can use.
+
 ## Debugging
 
-- Dev builds only: 1 to 7 drop a capsule in the middle of the field (S, C, E, D, L, B, P).
+- Dev builds only: N skips to the next round, B shows the next background, and 1 to 7 drop a capsule in the middle of the field (S, C, E, D, L, B, P).
 - In dev builds, `window.game` is available in the console. Gate debug features on
   `import.meta.env.DEV`.
 

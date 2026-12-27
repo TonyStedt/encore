@@ -4,11 +4,12 @@ import type { BrickKind } from '../world/bricks.ts';
 export const SCORES = {
   /** Silver scores this times the round number. Gold never breaks. */
   bricks: { W: 50, O: 60, C: 70, G: 80, R: 90, B: 100, M: 110, Y: 120, S: 50, X: 0 },
+  enemy: 100,
   /** Each one caught. */
   capsule: 1000,
   /** Leaving through the exit. The bricks left behind score nothing. */
   exit: 10_000,
-} as const satisfies { bricks: Record<BrickKind, number>; capsule: number; exit: number };
+} as const satisfies { bricks: Record<BrickKind, number>; enemy: number; capsule: number; exit: number };
 
 const EXTRA_CRAFT = { first: 20_000, every: 60_000 } as const;
 

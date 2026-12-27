@@ -9,7 +9,8 @@ export const FIELD = { left: 8, right: 216, top: 24, bottom: SCREEN_H } as const
 export const WALL = 8;
 
 /** Hatches in the top wall and the exit in the right wall. Closed until there is something to use them. */
-export const HATCHES = { xs: [44, 156], w: 24 } as const;
+/** The hatches take `opening` frames to open. */
+export const HATCHES = { xs: [44, 156], w: 24, opening: 16 } as const;
 /** The craft leaves at `speed`. The exit takes `opening` frames to open. */
 export const EXIT = { y: 220, h: 28, speed: 1.5, opening: 20 } as const;
 
@@ -77,6 +78,26 @@ export const CAPSULE = {
 
 /** The laser: `pairs` at most in the air. `inset` is from the craft's ends to the beams. */
 export const BEAM = { w: 3, h: 7, speed: 5, pairs: 3, inset: 8 } as const;
+
+/** Enemies. Speeds are px per frame. */
+export const ENEMY = {
+  /** The part that things bump into, in the middle of a 16x16 picture. It fits between two bricks. */
+  size: 14,
+  speed: 0.6,
+  /** Frames from the launch to the first one, and from then on between two. */
+  first: 240,
+  every: 300,
+  /** At once: one in round 1, two in round 2, and never more than this. */
+  most: 3,
+  /** Below the bricks: how fast they circle, how fast they sink, and radians per frame. */
+  drift: { circle: 0.8, sink: 0.22, turn: 0.035 },
+  /** Frames per picture, and frames that the puff lasts when one is destroyed. */
+  spinEvery: 5,
+  puff: 24,
+} as const;
+
+/** At the start of a round and of each craft: "ROUND n", then "READY". Frames. */
+export const INTRO = { round: 60, ready: 50 } as const;
 
 /** Frames that the lost craft takes to break up, and the pauses after a cleared round and after leaving. */
 export const PAUSES = { wreck: 75, cleared: 90, left: 20 } as const;
