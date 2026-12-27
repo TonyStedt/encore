@@ -1,4 +1,6 @@
 /** Entry point of `npm run manage`. The page itself is in page/. */
+import bricoleClip from '../../site/starter/bricole-clip.png';
+import bricole from '../../site/starter/bricole.png';
 import escapadeClip from '../../site/starter/escapade-clip.png';
 import escapade from '../../site/starter/escapade.png';
 import games from '../../site/starter/games.json';
@@ -10,6 +12,7 @@ import { handle, type StarterGame } from './handler.ts';
 const FILES: Record<string, { picture: ArrayBuffer; sheet: ArrayBuffer }> = {
   sortie: { picture: sortie, sheet: sortieClip },
   escapade: { picture: escapade, sheet: escapadeClip },
+  bricole: { picture: bricole, sheet: bricoleClip },
 };
 
 const STARTER: StarterGame[] = games.map((game) => ({

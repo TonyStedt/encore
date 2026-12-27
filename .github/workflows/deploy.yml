@@ -38,6 +38,9 @@ jobs:
       - run: npm run build -w escapade
         env:
           VITE_SCORES_URL: https://arcade-scores.tonystedt.workers.dev/scores/escapade
+      - run: npm run build -w bricole
+        env:
+          VITE_SCORES_URL: https://arcade-scores.tonystedt.workers.dev/scores/bricole
       # The arcade page gets its list of games and their top scores from the same server.
       - run: npm run build -w site
         env:
@@ -47,6 +50,7 @@ jobs:
           cp -r site/dist public
           cp -r games/sortie/dist public/sortie
           cp -r games/escapade/dist public/escapade
+          cp -r games/bricole/dist public/bricole
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

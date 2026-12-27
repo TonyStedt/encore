@@ -4,8 +4,8 @@ A faithful tribute to a classic 1986 ball-and-brick arcade game (referred to bel
 original"). The full spec is in [SPEC.md](SPEC.md); read it before any phase of work. This file
 summarizes the conventions that apply to every change.
 
-**Status:** Phase 9 of 10 done: the whole game, with every screen around it, and a debug overlay.
-Publishing it in the arcade (10) is left.
+**Status:** All ten phases done. What is left is tuning: ball speed and angles, capsules, the later rounds
+and the boss, and the points marked (†) in the spec.
 
 ## Commands
 
@@ -13,7 +13,8 @@ Publishing it in the arcade (10) is left.
 - `npm run typecheck` runs `tsc` with no emit.
 - `npm test` runs the tests in `test/` (Node's own test runner).
 - `npm run build` runs typecheck plus the production build into `dist/`.
-- The game is not published yet. That is phase 10.
+- Every push to `main` builds all the games and publishes them to GitHub Pages
+  (`../../.github/workflows/deploy.yml`). `base: './'` in `vite.config.ts` keeps the paths relative.
 
 ## Legal / originality (non-negotiable)
 
@@ -80,8 +81,11 @@ Publishing it in the arcade (10) is left.
   `src/ui/pages.ts`, at most 28 characters per line.
 - `src/core/highscores.ts` has the table: 10 entries in localStorage under `bricole.scores`, with the round
   as text ('1' to '33', or 'ALL'). With `VITE_SCORES_URL` set it is shared, and the round goes in the
-  server's `details`. The server's rules for this game come in phase 10.
+  server's `details`. The rules there are in `../../score-server/games/bricole.sql`: if the letters, the
+  table's size, the score step or the rounds change, change them there too.
 - Games where a debug key was used (`Flow.test`) are never sent to the server.
+- The arcade's picture and clip are in `../../site/starter/`: 36 frames of round 1, five game frames apart,
+  played by the demo's autopilot (seed 135, from frame 503).
 
 ## Ball
 

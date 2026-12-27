@@ -101,3 +101,12 @@ test('invalid entries are refused', async () => {
   assert.equal(await post('escapade', ACE), 400);
   assert.deepEqual(await table('sortie'), []);
 });
+
+test("BRICOLE's entries: three letters, and a round or ALL", async () => {
+  const entry = { initials: 'BRI', score: 47120, details: '6' };
+  for (const details of ['1', '10', '33', 'ALL']) assert.equal(await post('bricole', { ...entry, details }), 201, details);
+  for (const wrong of [{ details: '0' }, { details: '34' }, { details: 'all' }, { initials: 'B-I' }, { score: 5 }]) {
+    assert.equal(await post('bricole', { ...entry, ...wrong }), 400, JSON.stringify(wrong));
+  }
+  assert.equal(((await table('bricole')) as unknown[]).length, 4);
+});

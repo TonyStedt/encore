@@ -257,7 +257,7 @@ element('add').addEventListener('click', () => edit(''));
 
 starter.addEventListener('click', async () => {
   say('Adding the games.');
-  if (await send('POST', 'starter')) say('Sortie and Escapade are in the arcade.');
+  if (await send('POST', 'starter')) say('The games are in the arcade.');
   drawList();
 });
 

@@ -8,7 +8,7 @@ and sound are original and made in code.
 | [site](site) | The arcade page, where you choose a game: https://tonystedt.github.io/encore/ |
 | [games/sortie](games/sortie) | SORTIE, a horizontal-scrolling shooter |
 | [games/escapade](games/escapade) | ESCAPADE, a sprite-scaling driving game |
-| [games/bricole](games/bricole) | BRICOLE, a ball-and-brick game (in progress, not in the arcade yet) |
+| [games/bricole](games/bricole) | BRICOLE, a ball-and-brick game |
 | [shared](shared) | Code the games share: game loop, seeded random numbers, high-score sync, the list of games |
 | [score-server](score-server) | Shared high-score tables and the arcade's list of games: a Cloudflare Worker with a D1 database, and the page to manage the list |
 
@@ -37,6 +37,8 @@ starter games without scores.
    `.github/workflows/deploy.yml`. Push it to `main`.
 2. Give it a high-score table, see [the score server's README](score-server/README.md#adding-another-game).
 3. Run `npm run manage`, press "+ Add a game" and use the same id as in step 2.
+4. Add it to the starter games too (`site/starter/`, `site/src/starter.ts` and
+   `score-server/manage/index.ts`). They are shown when the score server can't be reached.
 
 Changing a title, text, picture, colours or the order, or taking a game off the page, only needs
 step 3. The arcade shows the change the next time it is opened.

@@ -14,5 +14,13 @@
     "play": "https://tonystedt.github.io/encore/escapade/",
     "colours": ["#1c55c0", "#ff8a1e"],
     "clip": { "across": 6, "frames": 36, "fps": 12 }
+  },
+  {
+    "id": "bricole",
+    "title": "BRICOLE",
+    "line": "Break the bricks, catch the capsules and face the mask.",
+    "play": "https://tonystedt.github.io/encore/bricole/",
+    "colours": ["#6a2c9c", "#58d8ff"],
+    "clip": { "across": 6, "frames": 36, "fps": 12 }
   }
 ]
