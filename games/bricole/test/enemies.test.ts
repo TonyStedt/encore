@@ -13,6 +13,20 @@ import { ROUNDS } from '../src/world/rounds/index.ts';
 const controls = (fire = false): Controls => ({ move: 0, aim: null, pressed: () => fire });
 const none = new Bricks([], 1);
 
+/** Whether something of an enemy's size fits all the way down. If not, they wait for the ball to make a hole. */
+function hasWayThrough(bricks: Bricks): boolean {
+  const seen = new Set<string>();
+  const queue: [number, number][] = HATCHES.xs.map((x) => [x + (HATCHES.w - ENEMY.size) / 2, FIELD.top]);
+  for (const [x, y] of queue) {
+    const inField = x >= FIELD.left && x + ENEMY.size <= FIELD.right && y >= FIELD.top;
+    if (!inField || seen.has(`${x},${y}`) || bricks.blocks(x, y, ENEMY.size)) continue;
+    if (y > bricks.bottom) return true;
+    seen.add(`${x},${y}`);
+    queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  return false;
+}
+
 /** A game with the ball flying and one enemy in the middle of the free space. */
 function meeting(): { play: Play; enemy: Enemy } {
   const play = new Play(1);
@@ -45,9 +59,7 @@ test('they are never inside a brick or a wall, and get past any round with a way
       }
       if (enemy.lost) through++;
     }
-    // Full rows from wall to wall keep them out until the ball has made a hole.
-    const shut = round.rows.some((row) => !row.includes('.'));
-    if (!shut) assert.ok(through >= 4, `round ${i + 1}: only ${through} of 8 got through`);
+    if (hasWayThrough(bricks)) assert.ok(through >= 4, `round ${i + 1}: only ${through} of 8 got through`);
   });
 });
 

@@ -4,9 +4,9 @@ A faithful tribute to a classic 1986 ball-and-brick arcade game (referred to bel
 original"). The full spec is in [SPEC.md](SPEC.md); read it before any phase of work. This file
 summarizes the conventions that apply to every change.
 
-**Status:** Phase 4 of 10 done (screen, craft, controls, ball, bricks, scoring, lives, capsules, enemies,
-round intro, rounds 1-10). Until more rounds are made, round 1 follows round 10. The high score lasts
-until the page is closed.
+**Status:** Phase 5 of 10 done (screen, craft, controls, ball, capsules, enemies, scoring, lives, and all
+32 rounds of bricks). Until the boss is made, round 1 follows round 32. The high score lasts until the
+page is closed.
 
 ## Commands
 
@@ -76,6 +76,8 @@ until the page is closed.
 - A round is text in `src/world/rounds/`, 13 characters per row. The letters are explained in
   `types.ts`. Register it in `index.ts` there. `test/rounds.test.ts` then checks that nothing is shut in
   behind gold, that enemies have room at the top, and that a simple autopilot can clear it.
+- Silver gets tougher every eight rounds, so use less of it late: 30 bricks are 150 hits from round 25.
+- Enemies need a gap of 16 px both ways. Some rounds shut them out until the ball makes a hole.
 - `Bricks` (`src/world/bricks.ts`) holds the grid and refuses bad layouts. `strike()` hits whatever a
   square would overlap, and `onBreak` tells `Play` about each broken brick.
 - `Play` (`src/play.ts`) is one game: rounds, lives and score, in the phases `intro`, `playing`,
