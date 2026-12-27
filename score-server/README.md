@@ -14,6 +14,11 @@ A game can also keep a short text with each score, such as the route driven.
 Give it a `details` rule (a regex, see `games/escapade.sql`) and its entries
 carry a `"details"` string both ways. Without the rule there are none.
 
+A game that didn't get an answer sends its score again, so a repeat is answered
+with OK but not added. With details, that is any entry identical to one already
+in the table. Without them, only one sent within ten minutes of the first, so
+that a player can still get the same score twice.
+
 Without it (no `VITE_SCORES_URL`), SORTIE keeps high scores in each player's
 browser.
 
@@ -74,6 +79,8 @@ npm run db:migrate:local
 npm run game:add:local -- games/sortie.sql
 npm run dev
 ```
+
+`npm test` checks the Worker on an in-memory database and needs none of this.
 
 The Worker runs at `http://localhost:8787`. To point the game at it, put
 `VITE_SCORES_URL=http://localhost:8787/scores/sortie` in

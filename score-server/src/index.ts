@@ -4,7 +4,7 @@
  * rules, so adding one needs no redeploy (see README.md).
  *
  *   GET  /scores/:game  -> [{ initials, score }, ...]  the top N, best first
- *   POST /scores/:game  <- { initials, score }        add one entry
+ *   POST /scores/:game  <- { initials, score }        add one entry (once, if it is sent again)
  *
  * Entries of a game with a `details` rule also carry a `details` string.
  */
@@ -48,6 +48,8 @@ interface ScoreEntry {
 const ROUTE = /^\/scores\/([a-z0-9-]+)$/;
 /** Largest POST body accepted, bytes. */
 const MAX_BODY = 200;
+/** How long an entry without details counts as the same one sent again (an SQLite time offset). */
+const REPEAT_WINDOW = '-10 minutes';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -74,9 +76,7 @@ export default {
           }
           const entry = parseEntry(await request.text(), game);
           if (!entry) return text('Invalid entry', 400, cors);
-          await env.DB.prepare('INSERT INTO scores (game, initials, score, details) VALUES (?, ?, ?, ?)')
-            .bind(game.id, entry.initials, entry.score, entry.details ?? null)
-            .run();
+          await addScore(env.DB, game, entry);
           return text('OK', 201, cors);
         }
         default:
@@ -88,6 +88,27 @@ export default {
     }
   },
 };
+
+/**
+ * Add an entry, unless it is one we have already. A game that didn't get our
+ * answer sends its entry again, and that must not take a second row. Details
+ * tell two runs apart; without them an equal score counts again after a while.
+ * It is a single statement, so two copies arriving together can't both get in.
+ */
+async function addScore(db: D1Database, game: Game, entry: ScoreEntry): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO scores (game, initials, score, details)
+       SELECT ?1, ?2, ?3, ?4
+       WHERE NOT EXISTS (
+         SELECT 1 FROM scores
+         WHERE game = ?1 AND score = ?3 AND initials = ?2 AND details IS ?4
+           AND (?4 IS NOT NULL OR created_at >= datetime('now', ?5))
+       )`,
+    )
+    .bind(game.id, entry.initials, entry.score, entry.details ?? null, REPEAT_WINDOW)
+    .run();
+}
 
 /** Best first; equal scores keep the order they were set in. */
 async function topScores(db: D1Database, game: Game): Promise<ScoreEntry[]> {

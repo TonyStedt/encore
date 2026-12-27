@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p test",
+    "test": "node --test \"test/*.test.ts\"",
     "deploy": "wrangler deploy",
     "db:create": "wrangler d1 create arcade-scores",
     "db:migrate": "wrangler d1 migrations apply arcade-scores --remote",
@@ -13,6 +14,7 @@
     "game:add:local": "wrangler d1 execute arcade-scores --local --file"
   },
   "devDependencies": {
+    "@types/node": "^24.0.0",
     "typescript": "^7.0.2",
     "wrangler": "^4.146.0"
   }
