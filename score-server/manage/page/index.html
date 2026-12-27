@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ENCORE, service mode</title>
+    <link rel="stylesheet" href="manage.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 class="tile">Service mode</h1>
+        <p id="count"></p>
+      </header>
+      <p id="message" role="status"></p>
+      <div class="columns">
+        <section aria-label="Games">
+          <ul id="games"></ul>
+          <button id="add" class="go" type="button">+ Add a game</button>
+          <button id="starter" type="button" hidden>Add Sortie and Escapade</button>
+        </section>
+        <form id="form" aria-label="Game details" novalidate hidden>
+          <label id="id-field">
+            <span>Id, the same as in the score server (it can't be changed later)</span>
+            <input name="id" maxlength="32" autocomplete="off" spellcheck="false" />
+          </label>
+          <label>
+            <span>Title</span>
+            <input name="title" class="tile" maxlength="12" autocomplete="off" spellcheck="false" />
+          </label>
+          <label>
+            <span class="split"><span>One line about it</span><span id="left"></span></span>
+            <input name="line" maxlength="60" autocomplete="off" />
+          </label>
+          <label>
+            <span>Address of the game</span>
+            <input name="play" type="url" autocomplete="off" />
+          </label>
+          <fieldset>
+            <legend>Colours</legend>
+            <label><input name="colour1" type="color" /> Cabinet</label>
+            <label><input name="colour2" type="color" /> Stripes</label>
+          </fieldset>
+          <label>
+            <span>Picture: one frame from the game, at its own size</span>
+            <span class="file"><img id="picture" alt="" /><input name="picture" type="file" accept="image/png,image/jpeg,image/webp" /></span>
+          </label>
+          <label>
+            <span>Clip, if you have one: a sheet of equal frames that plays on the screen</span>
+            <span class="file"><img id="clip" alt="" /><input name="clip" type="file" accept="image/png,image/jpeg,image/webp" /></span>
+          </label>
+          <fieldset id="clip-numbers">
+            <legend class="hidden">Clip</legend>
+            <label>Frames <input name="frames" type="number" min="1" max="240" /></label>
+            <label>In a row <input name="across" type="number" min="1" max="240" /></label>
+            <label>A second <input name="fps" type="number" min="1" max="60" /></label>
+            <button id="noclip" type="button">Take the clip away</button>
+          </fieldset>
+          <div class="actions">
+            <button class="go" type="submit">Save</button>
+            <button id="discard" type="button">Discard changes</button>
+          </div>
+        </form>
+      </div>
+    </main>
+    <script type="module" src="manage.js"></script>
+  </body>
+</html>

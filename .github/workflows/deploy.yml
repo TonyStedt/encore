@@ -1,5 +1,5 @@
-# Builds every game and publishes them together to GitHub Pages on every push to main,
-# each in its own folder: /encore/sortie/, /encore/escapade/.
+# Builds the arcade page and every game, and publishes them together to GitHub Pages on every
+# push to main: the arcade at /encore/, each game in its own folder, /encore/sortie/ and so on.
 # One-time setup: repo Settings -> Pages -> Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 
@@ -38,15 +38,19 @@ jobs:
       - run: npm run build -w escapade
         env:
           VITE_SCORES_URL: https://arcade-scores.tonystedt.workers.dev/scores/escapade
-      - name: Put the games in one site
+      # The arcade page gets its list of games and their top scores from the same server.
+      - run: npm run build -w site
+        env:
+          VITE_GAMES_URL: https://arcade-scores.tonystedt.workers.dev/games
+      - name: Put the arcade and the games in one folder
         run: |
-          mkdir site
-          cp -r games/sortie/dist site/sortie
-          cp -r games/escapade/dist site/escapade
+          cp -r site/dist public
+          cp -r games/sortie/dist public/sortie
+          cp -r games/escapade/dist public/escapade
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: public
 
   deploy:
     needs: build

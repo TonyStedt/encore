@@ -1,45 +1,21 @@
 /** The Worker, on an in-memory SQLite database made with the real migrations and game rules. */
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
 import { beforeEach, test } from 'node:test';
+import type { D1Database } from '../src/db.ts';
 import worker from '../src/index.ts';
+import { openDatabase } from './database.ts';
 
-const ROOT = new URL('../', import.meta.url);
 const ORIGIN = 'https://tonystedt.github.io';
 const RUN = { initials: 'TSD', score: 31696270, details: 'RLRL/5/C/17598' };
 const ACE = { initials: 'ACE', score: 20910 };
 
 let sqlite: DatabaseSync;
+let DB: D1Database;
 
 beforeEach(() => {
-  sqlite = new DatabaseSync(':memory:');
-  for (const folder of ['migrations/', 'games/']) {
-    for (const file of readdirSync(new URL(folder, ROOT)).sort()) {
-      sqlite.exec(readFileSync(new URL(folder + file, ROOT), 'utf8'));
-    }
-  }
+  ({ sqlite, DB } = openDatabase());
 });
-
-/** The parts of D1 the Worker uses. */
-const DB = {
-  prepare(sql: string) {
-    let values: Record<string, SQLInputValue> | SQLInputValue[] = [];
-    const args = () => (Array.isArray(values) ? values : [values]) as SQLInputValue[];
-    const statement = {
-      bind(...bound: unknown[]) {
-        const list = bound as SQLInputValue[];
-        // Node takes numbered parameters (?1) by name only.
-        values = /\?\d/.test(sql) ? Object.fromEntries(list.map((v, i) => [`?${i + 1}`, v])) : list;
-        return statement;
-      },
-      first: async <T>() => (sqlite.prepare(sql).get(...args()) ?? null) as T | null,
-      all: async <T>() => ({ results: sqlite.prepare(sql).all(...args()) as T[] }),
-      run: async () => sqlite.prepare(sql).run(...args()),
-    };
-    return statement;
-  },
-};
 
 async function post(game: string, entry: object): Promise<number> {
   const request = new Request(`https://scores.test/scores/${game}`, {

@@ -5,20 +5,15 @@
  *
  *   GET  /scores/:game  -> [{ initials, score }, ...]  the top N, best first
  *   POST /scores/:game  <- { initials, score }        add one entry (once, if it is sent again)
+ *   GET  /games         -> the arcade page's games, in order, each with its top score
+ *   GET  /games/:game/picture|clip  -> an image from that list
  *
  * Entries of a game with a `details` rule also carry a `details` string.
+ *
+ * The list of games is only read here. It is changed with `npm run manage`.
  */
-
-/** The parts of the D1 binding this Worker uses. */
-interface D1Database {
-  prepare(sql: string): D1Statement;
-}
-interface D1Statement {
-  bind(...values: unknown[]): D1Statement;
-  first<T>(): Promise<T | null>;
-  all<T>(): Promise<{ results: T[] }>;
-  run(): Promise<unknown>;
-}
+import type { D1Database } from './db.ts';
+import { imageResponse, listGames } from './listings.ts';
 
 interface Env {
   DB: D1Database;
@@ -46,6 +41,9 @@ interface ScoreEntry {
 }
 
 const ROUTE = /^\/scores\/([a-z0-9-]+)$/;
+const IMAGE_ROUTE = /^\/games\/([a-z0-9-]+)\/(picture|clip)$/;
+/** The list is public and read-only, so any site may show it. */
+const ANYONE = { 'Access-Control-Allow-Origin': '*' };
 /** Largest POST body accepted, bytes. */
 const MAX_BODY = 200;
 /** How long an entry without details counts as the same one sent again (an SQLite time offset). */
@@ -53,7 +51,9 @@ const REPEAT_WINDOW = '-10 minutes';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const match = ROUTE.exec(new URL(request.url).pathname);
+    const url = new URL(request.url);
+    if (url.pathname === '/games' || url.pathname.startsWith('/games/')) return games(request, url, env.DB);
+    const match = ROUTE.exec(url.pathname);
     if (!match) return text('Not found', 404, null);
     try {
       const game = await env.DB.prepare('SELECT * FROM games WHERE id = ?').bind(match[1]).first<Game>();
@@ -88,6 +88,22 @@ export default {
     }
   },
 };
+
+/** The arcade page's list, and its images. */
+async function games(request: Request, url: URL, db: D1Database): Promise<Response> {
+  if (request.method !== 'GET') return text('Method not allowed', 405, ANYONE);
+  try {
+    if (url.pathname === '/games') return json(await listGames(db, url.origin), 200, ANYONE);
+    const match = IMAGE_ROUTE.exec(url.pathname);
+    const image = match && (await imageResponse(db, match[1], match[2]));
+    if (!image) return text('Not found', 404, ANYONE);
+    image.headers.set('Access-Control-Allow-Origin', '*');
+    return image;
+  } catch (err) {
+    console.error(err);
+    return text('Server error', 500, ANYONE);
+  }
+}
 
 /**
  * Add an entry, unless it is one we have already. A game that didn't get our

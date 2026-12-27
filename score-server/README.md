@@ -8,6 +8,7 @@ initials pattern, optional details), so adding a game doesn't need a redeploy.
 ```
 GET  /scores/<game>   the top N as [{ "initials": "ACE", "score": 9000 }, ...]
 POST /scores/<game>   add { "initials": "ACE", "score": 9000 }
+GET  /games           the arcade page's games, each with its top score
 ```
 
 A game can also keep a short text with each score, such as the route driven.
@@ -69,6 +70,28 @@ The client is in `shared/src/scores.ts` (background sync, offline queue). See
 `games/sortie/src/core/highscores.ts` for how a game uses it.
 
 To change a game's rules, edit its file and run the same command again.
+
+## The arcade's games
+
+The arcade page (`site/`) shows the games in the `listings` table: title, one
+line, address, colours, picture, clip and order. To change them, run:
+
+```bash
+npm run manage
+```
+
+and open http://localhost:8790. This page only runs on your own computer. It
+changes the real database through your `wrangler login`, so there is no
+password, and the public Worker can only read the list.
+
+- A listing belongs to the game with the same id in the `games` table. Without
+  one, the arcade says "No score yet".
+- Removing a game takes it off the arcade page. Its scores are kept, and Undo
+  puts it back. So does adding a game with the same id.
+- A clip is one picture with equal frames in rows, played on the cabinet's
+  screen. A picture or clip can be 1.9 MB at most.
+- To try things without touching the real list, use `npm run manage:local`.
+  It uses the same local database as `npm run dev`.
 
 ## Local development
 

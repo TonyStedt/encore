@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "resolveJsonModule": true,
+    // The page is plain JavaScript, so that it needs no build. Its types are checked all the same.
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": ["."]
+}
