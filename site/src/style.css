@@ -79,6 +79,11 @@ h1 {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The room lights up the chosen cabinet, and focusing one chooses it. */
+#arcade:not(.flat) .game:focus-visible {
+  outline: none;
+}
+
 .game > * {
   display: none;
 }

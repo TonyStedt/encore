@@ -32,15 +32,19 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       # VITE_SCORES_URL is the shared high-score table (score-server/). Without it, scores stay in each browser.
+      # VITE_MENU_URL is the arcade page, one folder up, for the games' exit button. Without it, there is none.
       - run: npm run build -w sortie
         env:
           VITE_SCORES_URL: https://arcade-scores.tonystedt.workers.dev/scores/sortie
+          VITE_MENU_URL: ../
       - run: npm run build -w escapade
         env:
           VITE_SCORES_URL: https://arcade-scores.tonystedt.workers.dev/scores/escapade
+          VITE_MENU_URL: ../
       - run: npm run build -w bricole
         env:
           VITE_SCORES_URL: https://arcade-scores.tonystedt.workers.dev/scores/bricole
+          VITE_MENU_URL: ../
       # The arcade page gets its list of games and their top scores from the same server.
       - run: npm run build -w site
         env:

@@ -243,7 +243,8 @@ the drive, debug overlay). What is left is tuning the difficulty.
 ## Controls (current)
 
 Left/Right or A/D to steer · Up/W to accelerate · Down/S to brake · Space to change gear ·
-G for automatic gears on/off · P/Esc to pause · M to mute · Enter to start a game and to move on.
+G for automatic gears on/off · P/Esc to pause · M to mute · Enter to start a game and to move on ·
+Q to exit to the arcade page, when `Flow.canExit` (`ExitButton` in `@encore/shared/exit`).
 Gamepad: left stick, triggers, A for gear, Y for automatic gears, Start, Back to pause.
 
 ## Build order

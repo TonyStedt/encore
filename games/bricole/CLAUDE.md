@@ -64,6 +64,8 @@ and the boss, and the points marked (†) in the spec.
 
 - Around the game: Enter, 1, click or Space for one player · 2 for two · 5 or C for a coin (when free
   play is off). Gamepad: Start or A, Y for two players, Back for a coin.
+- Q or the button in the corner exits to the arcade page, while paused or while nobody plays (`ExitButton` in
+  `@encore/shared/exit`).
 
 ## Game flow
 

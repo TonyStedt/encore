@@ -9,7 +9,7 @@ and sound are original and made in code.
 | [games/sortie](games/sortie) | SORTIE, a horizontal-scrolling shooter |
 | [games/escapade](games/escapade) | ESCAPADE, a sprite-scaling driving game |
 | [games/bricole](games/bricole) | BRICOLE, a ball-and-brick game |
-| [shared](shared) | Code the games share: game loop, seeded random numbers, high-score sync, the list of games |
+| [shared](shared) | Code the games share: game loop, exit button, seeded random numbers, high-score sync, the list of games |
 | [score-server](score-server) | Shared high-score tables and the arcade's list of games: a Cloudflare Worker with a D1 database, and the page to manage the list |
 
 ## Development
@@ -34,7 +34,8 @@ starter games without scores.
 ## Adding a game
 
 1. Put the game in `games/<game>`, and add its build and copy steps to
-   `.github/workflows/deploy.yml`. Push it to `main`.
+   `.github/workflows/deploy.yml`. Show the `ExitButton` (`shared/src/exit.ts`) when nobody is
+   playing. Push it to `main`.
 2. Give it a high-score table, see [the score server's README](score-server/README.md#adding-another-game).
 3. Run `npm run manage`, press "+ Add a game" and use the same id as in step 2.
 4. Add it to the starter games too (`site/starter/`, `site/src/starter.ts` and

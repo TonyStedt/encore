@@ -73,6 +73,11 @@ export class Game {
     if (test.active) this.startGame(1);
   }
 
+  /** Nobody is in the middle of playing, so the exit button can be shown. */
+  get canExit(): boolean {
+    return this.paused || this.mode.kind === 'attract';
+  }
+
   update(): void {
     this.input.poll();
     if (this.debug) {

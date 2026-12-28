@@ -1,3 +1,4 @@
+import { ExitButton } from '@encore/shared/exit';
 import { startLoop } from '@encore/shared/loop';
 import { AudioEngine } from './audio/audio.ts';
 import { openHighScores } from './core/highscores.ts';
@@ -15,6 +16,9 @@ const game = new Game(new Input(canvas, (x) => display.toLogicalX(x)), new Audio
 // F1 opens the debug overlay, in dev builds only.
 const debug = import.meta.env.DEV ? new DebugOverlay(game) : null;
 
+// The arcade page. In a build it has to be given, because a game can also be published on its own.
+const exit = new ExitButton(import.meta.env.VITE_MENU_URL ?? (import.meta.env.DEV ? 'http://localhost:5175/' : null));
+
 startLoop({
   update: () => {
     debug?.begin();
@@ -27,6 +31,7 @@ startLoop({
     debug?.render(display.ctx);
     display.present();
     debug?.end('renders');
+    exit.show(game.canExit);
     document.body.style.cursor = game.showsCursor ? '' : 'none';
   },
 });

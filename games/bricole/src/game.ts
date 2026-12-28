@@ -54,6 +54,11 @@ export class Game {
     return this.paused || this.flow.attract;
   }
 
+  /** Nobody is in the middle of playing, so the exit button can be shown. */
+  get canExit(): boolean {
+    return this.paused || this.flow.attract;
+  }
+
   update(): void {
     const { input, flow } = this;
     input.poll();

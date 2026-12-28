@@ -59,6 +59,11 @@ export class Flow {
     return this.game?.paused ?? false;
   }
 
+  /** Nobody is in the middle of playing or has a score to save, so the exit button can be shown. */
+  get canExit(): boolean {
+    return this.attract || this.paused || this.screen instanceof MusicSelect || this.screen instanceof ScoreTable;
+  }
+
   /** Go to another screen, fading out and in. */
   go(to: () => Screen, attract = false): void {
     if (this.next) return;

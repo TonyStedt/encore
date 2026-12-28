@@ -184,4 +184,5 @@ Work one phase at a time, then **stop so the user can test**. Don't start the ne
 ## Controls (current)
 
 Arrows or WASD to move · Space/Z/J to fire · X/K to bomb · Enter/1 for 1 player · 2 for 2 players ·
-5/C for coin (when free play is off) · P/Esc to pause · M to mute.
+5/C for coin (when free play is off) · P/Esc to pause · M to mute ·
+Q to exit to the arcade page, while paused or in attract mode (`ExitButton` in `@encore/shared/exit`).

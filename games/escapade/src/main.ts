@@ -1,3 +1,4 @@
+import { ExitButton } from '@encore/shared/exit';
 import { startLoop } from '@encore/shared/loop';
 import { AudioEngine } from './audio/audio';
 import { SoundDirector } from './audio/director';
@@ -32,6 +33,9 @@ const director = new SoundDirector(audio);
 /** Frames left to show whether the sound is on. */
 let soundNotice = 0;
 
+// The arcade page. In a build it has to be given, because a game can also be published on its own.
+const exit = new ExitButton(import.meta.env.VITE_MENU_URL ?? (import.meta.env.DEV ? 'http://localhost:5175/' : null));
+
 startLoop({
   update: () => {
     debug?.begin();
@@ -55,6 +59,7 @@ startLoop({
       fb.textCentered(audio.muted ? 'SOUND OFF' : 'SOUND ON', 36, C.white);
     }
     display.present(fb);
+    exit.show(flow.canExit);
     debug?.end('renders');
   },
 });

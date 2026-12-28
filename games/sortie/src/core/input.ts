@@ -59,6 +59,8 @@ const PAD_DEADZONE = 0.5;
  */
 export class Input implements Controls {
   private readonly keys = new Set<Action>();
+  /** Pressed since the last poll, so taps shorter than a frame still count. */
+  private readonly taps = new Set<Action>();
   private current = new Set<Action>();
   private previous = new Set<Action>();
 
@@ -67,7 +69,9 @@ export class Input implements Controls {
       const action = KEYMAP[e.code];
       if (!action) return;
       e.preventDefault();
+      if (e.repeat) return;
       this.keys.add(action);
+      this.taps.add(action);
     });
     target.addEventListener('keyup', (e) => {
       const action = KEYMAP[e.code];
@@ -79,7 +83,8 @@ export class Input implements Controls {
   }
 
   poll(): void {
-    const next = new Set(this.keys);
+    const next = new Set([...this.keys, ...this.taps]);
+    this.taps.clear();
     this.pollGamepads(next);
     this.previous = this.current;
     this.current = next;
