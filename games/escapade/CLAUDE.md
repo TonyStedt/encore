@@ -245,6 +245,9 @@ the drive, debug overlay). What is left is tuning the difficulty.
 Left/Right or A/D to steer · Up/W to accelerate · Down/S to brake · Space to change gear ·
 G for automatic gears on/off · P/Esc to pause · M to mute · Enter to start a game and to move on ·
 Q to exit to the arcade page, when `Flow.canExit` (`ExitButton` in `@encore/shared/exit`).
+F or the button in the corner turns fullscreen on or off at the same times (`FullscreenSwitch` in
+`@encore/shared/fullscreen`). In fullscreen, Esc still pauses in Chrome and Edge (hold it to leave); in
+other browsers Esc leaves fullscreen.
 Gamepad: left stick, triggers, A for gear, Y for automatic gears, Start, Back to pause.
 
 ## Build order

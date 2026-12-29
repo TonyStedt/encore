@@ -66,6 +66,9 @@ and the boss, and the points marked (†) in the spec.
   play is off). Gamepad: Start or A, Y for two players, Back for a coin.
 - Q or the button in the corner exits to the arcade page, while paused or while nobody plays (`ExitButton` in
   `@encore/shared/exit`).
+- F or the button in the corner turns fullscreen on or off at the same times (`FullscreenSwitch` in
+  `@encore/shared/fullscreen`). In fullscreen, Esc still pauses in Chrome and Edge (hold it to leave); in
+  other browsers Esc leaves fullscreen.
 
 ## Game flow
 

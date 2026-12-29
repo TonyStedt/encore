@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./exit": "./src/exit.ts",
+    "./fullscreen": "./src/fullscreen.ts",
     "./listing": "./src/listing.ts",
     "./loop": "./src/loop.ts",
     "./rng": "./src/rng.ts",

@@ -1,4 +1,5 @@
 /** The arcade page: choosing a game with keys, mouse or touch, and showing its score. */
+import { FullscreenSwitch } from '@encore/shared/fullscreen';
 import type { ListedGame } from '@encore/shared/listing';
 import { browserStorage, GameList } from './games.ts';
 import { Room } from './room/room.ts';
@@ -35,6 +36,7 @@ let leaving = false;
 let press: { x: number; lastX: number; dragged: boolean; on: number; was: number } | null = null;
 let releasedAt = 0;
 
+new FullscreenSwitch(element<HTMLButtonElement>('fullscreen'));
 showGames(list.saved(), true);
 void refresh();
 

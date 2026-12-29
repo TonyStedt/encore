@@ -186,3 +186,6 @@ Work one phase at a time, then **stop so the user can test**. Don't start the ne
 Arrows or WASD to move · Space/Z/J to fire · X/K to bomb · Enter/1 for 1 player · 2 for 2 players ·
 5/C for coin (when free play is off) · P/Esc to pause · M to mute ·
 Q to exit to the arcade page, while paused or in attract mode (`ExitButton` in `@encore/shared/exit`).
+F or the button in the corner turns fullscreen on or off at the same times (`FullscreenSwitch` in
+`@encore/shared/fullscreen`). In fullscreen, Esc still pauses in Chrome and Edge (hold it to leave); in
+other browsers Esc leaves fullscreen.

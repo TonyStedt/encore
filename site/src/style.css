@@ -179,11 +179,23 @@ h1 {
   background: #fff;
 }
 
+#fullscreen {
+  position: absolute;
+  z-index: 100;
+  right: 20px;
+  top: 20px;
+  padding: 0 14px;
+}
+
+#fullscreen[hidden] {
+  display: none;
+}
+
 #note {
   position: absolute;
   z-index: 101;
-  right: 28px;
-  top: 26px;
+  right: 24px;
+  top: 88px;
   box-sizing: border-box;
   width: 264px;
   padding: 14px 16px;
@@ -213,12 +225,13 @@ h1 {
 
 /* On the way into a screen. */
 #hint,
+#fullscreen,
 #controls,
 #note {
   transition: opacity 0.25s;
 }
 
-.diving :is(#hint, #controls, #note) {
+.diving :is(#hint, #fullscreen, #controls, #note) {
   opacity: 0;
 }
 
@@ -268,6 +281,20 @@ h1 {
     min-width: 180px;
   }
 
+  /* In one row with the hint, above the sign. */
+  #fullscreen {
+    right: 0;
+    top: 0;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 8px;
+  }
+
+  #arcade:has(#fullscreen:not([hidden])) #hint {
+    right: auto;
+    top: 0;
+  }
+
   #note {
     left: 16px;
     right: 16px;
@@ -291,6 +318,7 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   #hint,
+  #fullscreen,
   #controls,
   #note {
     transition: none;

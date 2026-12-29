@@ -1,4 +1,5 @@
 import { ExitButton } from '@encore/shared/exit';
+import { FullscreenSwitch } from '@encore/shared/fullscreen';
 import { startLoop } from '@encore/shared/loop';
 import { AudioEngine } from './audio/audio';
 import { SoundDirector } from './audio/director';
@@ -35,6 +36,7 @@ let soundNotice = 0;
 
 // The arcade page. In a build it has to be given, because a game can also be published on its own.
 const exit = new ExitButton(import.meta.env.VITE_MENU_URL ?? (import.meta.env.DEV ? 'http://localhost:5175/' : null));
+const fullscreen = new FullscreenSwitch();
 
 startLoop({
   update: () => {
@@ -60,6 +62,7 @@ startLoop({
     }
     display.present(fb);
     exit.show(flow.canExit);
+    fullscreen.show(flow.canExit);
     debug?.end('renders');
   },
 });
